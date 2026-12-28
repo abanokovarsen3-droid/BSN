@@ -1,5 +1,5 @@
-/* MUSICA v16.47 Service Worker (network-first app shell + offline cache) */
-const CACHE_NAME = 'musica-v16.47-shell-v1';
+/* MUSICA v16.48 Service Worker (instant stale-while-revalidate app shell + offline cache) */
+const CACHE_NAME = 'musica-v16.48-shell-v2';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -94,17 +94,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/sw.js')) return;
 
   if (isAppShellRequest(req, url)) {
-    event.respondWith(
-      fetch(req, { cache: 'no-cache' })
-        .then((resp) => {
-          if (resp && resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match(req).then((cached) => cached || fallbackIndex()))
-    );
+    // Serve instantly from cache and refresh in background so PWA opens in <100ms
+    event.respondWith(staleWhileRevalidate(req, event));
     return;
   }
 

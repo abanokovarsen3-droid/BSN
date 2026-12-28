@@ -5779,14 +5779,7 @@ html[data-theme="light"] .ss-pill-btn.lyr-action-btn {
 }
 
 /* === Smooth cold-launch reveal (eliminates iOS PWA safe-area + WebGL2 FOUC jump) === */
-html.is-booting #navHeader,
-html.is-booting .app-shell,
-html.is-booting .tabbar-dock,
-html.is-booting .miniplayer-dock {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  transition: none !important;
-}
+/* v16.48: instant first paint enabled */
 html.is-booting .view.active {
   animation: none !important;
 }
