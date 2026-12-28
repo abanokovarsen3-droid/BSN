@@ -2,7 +2,8 @@
 <html lang="ru" data-theme="dark" data-lg-sizes="touch">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" id="metaThemeColor" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusBar" content="black-translucent">
@@ -11,12 +12,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v16.48 — Liquid Glass</title>
+<title>MUSICA v16.52 — Liquid Glass</title>
 
 <script>
 (function () {
   var doc = document.documentElement;
-  /* v16.48: instant first paint — no black screen gate */
+  doc.classList.add('is-booting');
   try {
     if (!localStorage.getItem('musica_v16_12_auto_default')) {
       localStorage.setItem('musica_v16_12_auto_default', '1');
@@ -32,7 +33,7 @@
   } catch (e) {}
   setTimeout(function () {
     doc.classList.remove('is-booting');
-  }, 120);
+  }, 180);
 })();
 </script>
 <link rel="preload" as="style" href="./styles.css">
@@ -254,9 +255,9 @@
 </main>
 
 
-<!-- Fullscreen MUSICA v16.48 Player Sheet -->
-<div class="player-backdrop" id="playerBackdrop"></div>
-<div class="player-sheet has-tint" id="playerSheet" role="dialog" aria-modal="true" aria-label="Плеер">
+<!-- Fullscreen MUSICA v16.52 Player Sheet -->
+<div class="player-backdrop" id="playerBackdrop" data-lg-ignore></div>
+<div class="player-sheet has-tint" id="playerSheet" data-lg-ignore role="dialog" aria-modal="true" aria-label="Плеер">
   <img class="ps-bg-art" id="psBgArt" alt="" />
   <div class="ps-bg-scrim" aria-hidden="true"></div>
   <div class="ps-grabber-wrap" id="psGrabber"><div class="ps-grabber"></div></div>
@@ -809,7 +810,7 @@
         <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg></span>
         <span>Версия</span>
       </div>
-      <span class="row-val">16.48 Liquid Glass</span>
+      <span class="row-val">16.52 Liquid Glass</span>
     </div>
     <div class="settings-row">
       <div class="settings-row-left">

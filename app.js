@@ -51,6 +51,15 @@
   var _msCoverObjUrl = null;
   var _audioMemAvailable = new Set();
 
+  function _logWarn(ctx, err) {
+    try { if (typeof console !== 'undefined' && console.warn) console.warn('[MUSICA] ' + ctx, err || ''); } catch (e) {}
+  }
+
+  function _resetIdbState() {
+    _idb = null;
+    _idbReady = null;
+  }
+
   function openV14DB() {
     if (_idbReady) return _idbReady;
     if (!('indexedDB' in window)) return Promise.resolve(null);
@@ -65,34 +74,58 @@
         };
         req.onsuccess = function () {
           _idb = req.result;
-          _idb.onversionchange = function () { try { _idb.close(); } catch (e) {} };
+          _idb.onversionchange = function () {
+            try { _idb.close(); } catch (e) { _logWarn('IDB close on versionchange', e); }
+            _resetIdbState();
+          };
           resolve(_idb);
         };
-        req.onerror = function () { resolve(null); };
-        req.onblocked = function () { resolve(null); };
-      } catch (e) { resolve(null); }
+        req.onerror = function () {
+          _logWarn('IDB open error', req.error);
+          _resetIdbState();
+          resolve(null);
+        };
+        req.onblocked = function () {
+          _logWarn('IDB open blocked');
+          _resetIdbState();
+          resolve(null);
+        };
+      } catch (e) {
+        _logWarn('IDB open exception', e);
+        _resetIdbState();
+        resolve(null);
+      }
     });
     return _idbReady;
+  }
+
+  function _isQuotaError(err) {
+    return !!(err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED'));
   }
 
   function idbPutRecord(storeName, obj) {
     return openV14DB().then(function (db) {
       if (!db) return false;
       return new Promise(function (res) {
+        var settled = false;
+        function fail(label, err) {
+          if (settled) return;
+          settled = true;
+          _logWarn('IDB put ' + storeName + ' ' + label, err);
+          if (_isQuotaError(err)) {
+            try {
+              if (typeof toast === 'function') toast('Недостаточно места в хранилище браузера');
+            } catch (e) {}
+          }
+          res(false);
+        }
         try {
           var tx = db.transaction(storeName, 'readwrite');
           tx.objectStore(storeName).put(obj);
-          tx.oncomplete = function () { res(true); };
-          tx.onerror = function () {
-            var err = tx.error;
-            if (err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
-              try {
-                if (typeof toast === 'function') toast('Недостаточно места в хранилище браузера');
-              } catch (e) {}
-            }
-            res(false);
-          };
-        } catch (e) { res(false); }
+          tx.oncomplete = function () { if (!settled) { settled = true; res(true); } };
+          tx.onerror = function () { fail('error', tx.error); };
+          tx.onabort = function () { fail('abort', tx.error); };
+        } catch (e) { fail('exception', e); }
       });
     });
   }
@@ -104,8 +137,8 @@
         try {
           var req = db.transaction(storeName, 'readonly').objectStore(storeName).get(key);
           req.onsuccess = function () { res(req.result || null); };
-          req.onerror = function () { res(null); };
-        } catch (e) { res(null); }
+          req.onerror = function () { _logWarn('IDB get ' + storeName + ' error', req.error); res(null); };
+        } catch (e) { _logWarn('IDB get ' + storeName + ' exception', e); res(null); }
       });
     });
   }
@@ -114,12 +147,20 @@
     return openV14DB().then(function (db) {
       if (!db) return false;
       return new Promise(function (res) {
+        var settled = false;
+        function fail(label, err) {
+          if (settled) return;
+          settled = true;
+          _logWarn('IDB delete ' + storeName + ' ' + label, err);
+          res(false);
+        }
         try {
           var tx = db.transaction(storeName, 'readwrite');
           tx.objectStore(storeName).delete(key);
-          tx.oncomplete = function () { res(true); };
-          tx.onerror = function () { res(false); };
-        } catch (e) { res(false); }
+          tx.oncomplete = function () { if (!settled) { settled = true; res(true); } };
+          tx.onerror = function () { fail('error', tx.error); };
+          tx.onabort = function () { fail('abort', tx.error); };
+        } catch (e) { fail('exception', e); }
       });
     });
   }
@@ -128,12 +169,20 @@
     return openV14DB().then(function (db) {
       if (!db) return false;
       return new Promise(function (res) {
+        var settled = false;
+        function fail(label, err) {
+          if (settled) return;
+          settled = true;
+          _logWarn('IDB clear ' + storeName + ' ' + label, err);
+          res(false);
+        }
         try {
           var tx = db.transaction(storeName, 'readwrite');
           tx.objectStore(storeName).clear();
-          tx.oncomplete = function () { res(true); };
-          tx.onerror = function () { res(false); };
-        } catch (e) { res(false); }
+          tx.oncomplete = function () { if (!settled) { settled = true; res(true); } };
+          tx.onerror = function () { fail('error', tx.error); };
+          tx.onabort = function () { fail('abort', tx.error); };
+        } catch (e) { fail('exception', e); }
       });
     });
   }
@@ -145,8 +194,8 @@
         try {
           var req = db.transaction(storeName, 'readonly').objectStore(storeName).getAll();
           req.onsuccess = function () { res(req.result || []); };
-          req.onerror = function () { res([]); };
-        } catch (e) { res([]); }
+          req.onerror = function () { _logWarn('IDB getAll ' + storeName + ' error', req.error); res([]); };
+        } catch (e) { _logWarn('IDB getAll ' + storeName + ' exception', e); res([]); }
       });
     });
   }
@@ -199,16 +248,31 @@
       return true;
     }
     try {
+      var stripped = [];
       var slim = {
         tracks: state.tracks.map(function (tr) {
           var copy = Object.assign({}, tr);
-          if (copy.cover && copy.cover.length > 5000) delete copy.cover;
+          if (copy.cover && copy.cover.length > 5000) {
+            stripped.push({ id: copy.id, dataUrl: copy.cover });
+            delete copy.cover;
+          }
           return copy;
         }),
         playlists: state.playlists
       };
+      if (stripped.length) {
+        _logWarn('saveStore fallback: moving ' + stripped.length + ' cover(s) to IndexedDB');
+        stripped.forEach(function (c) {
+          idbPutRecord('covers', c).then(function (ok) {
+            if (!ok) _logWarn('Failed to persist cover in IndexedDB for track ' + c.id);
+          });
+        });
+      }
       return safeSetStorage(STORE_KEY, JSON.stringify(slim));
-    } catch (e2) { return false; }
+    } catch (e2) {
+      _logWarn('saveStore slim fallback failed', e2);
+      return false;
+    }
   }
 
   /* Pure-JS offline ID3v2.3/v2.4 & M4A tag + cover art parser */
@@ -684,17 +748,28 @@
   };
 
   var _morphEndTimer = 0;
+  var _morphMidTimer = 0;
   function pulseMorphGlass(durationMs) {
     clearTimeout(_morphEndTimer);
+    clearTimeout(_morphMidTimer);
     try {
       if (engine && engine.invalidate) engine.invalidate();
       if (engine && engine.wake) engine.wake();
     } catch (e) {}
+    _morphMidTimer = setTimeout(function () {
+      try {
+        if (engine && engine.forceWalk) engine.forceWalk();
+        else if (engine && engine.invalidate) engine.invalidate();
+        if (engine && engine.wake) engine.wake();
+      } catch (e) {}
+    }, 180);
     _morphEndTimer = setTimeout(function () {
       try {
-        if (engine && engine.invalidate) engine.invalidate();
+        if (engine && engine.forceWalk) engine.forceWalk();
+        else if (engine && engine.invalidate) engine.invalidate();
+        if (engine && engine.wake) engine.wake();
       } catch (e) {}
-    }, Math.min(durationMs || 280, 320));
+    }, Math.max(durationMs || 340, 360));
   }
 
   var _hdrDriveStops = [];
@@ -942,6 +1017,14 @@
       return escapeHtml(s);
     }
     return '';
+  }
+
+  function safeCssColor(val, fallback) {
+    var s = String(val || '').trim();
+    if (/^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla)\(\s*[0-9.,\s%deg/]+\)|[a-zA-Z]{3,20})$/.test(s)) {
+      return escapeHtml(s);
+    }
+    return escapeHtml(fallback || '#5e5ce6');
   }
 
   function pluralTracks(n) {
@@ -1319,15 +1402,19 @@
       return '<div class="lyr-line' + (idx === activeIdx ? ' active' : '') + '" data-ltime="' + (ln.time !== null ? ln.time : '') + '">' + ts + escapeHtml(ln.text || '♪') + '</div>';
     }).join('') + '</div>'
     + '<div style="text-align:center;margin-top:4px"><button type="button" class="ss-pill-btn lyr-action-btn" id="lyrEditOpenBtn"><span>Изменить текст</span></button></div>';
-    body.querySelectorAll('.lyr-line').forEach(function (el) {
-      el.addEventListener('click', function () {
+    var _lyrLinesWrap = body.querySelector('.lyr-lines');
+    if (_lyrLinesWrap) {
+      _lyrLinesWrap.addEventListener('click', function (e) {
+        var el = e.target && e.target.closest ? e.target.closest('.lyr-line') : null;
+        if (!el) return;
         var tv = parseFloat(el.dataset.ltime);
         if (!isNaN(tv) && audioEl) {
           audioEl.currentTime = tv;
-          renderLyricsSheet();
+          _lyrLinesWrap.querySelectorAll('.lyr-line.active').forEach(function (a) { a.classList.remove('active'); });
+          el.classList.add('active');
         }
       });
-    });
+    }
     var eo = document.getElementById('lyrEditOpenBtn');
     if (eo) eo.addEventListener('click', function () { lyricsEditOpen = true; renderLyricsSheet(); });
   }
@@ -1450,21 +1537,43 @@
     }
   }
 
+  var _playerSettleTimer = 0;
+  var _cancelPlayerSwipe = null;
   function openPlayer() {
+    clearTimeout(_playerSettleTimer);
+    if (_cancelPlayerSwipe) { _cancelPlayerSwipe(); }
     try { renderPlayerSheet(); } catch (err) { console.warn('renderPlayerSheet err', err); }
+    document.body.classList.remove('sheet-dragging');
+    playerSheet.classList.remove('is-dragging');
     playerSheet.style.transition = '';
     playerSheet.style.transform = '';
+    playerBackdrop.style.transition = '';
+    playerBackdrop.style.opacity = '';
     document.body.classList.add('player-open');
     playerBackdrop.classList.add('open');
     playerSheet.classList.add('open');
   }
   function closePlayer() {
+    clearTimeout(_playerSettleTimer);
+    if (_cancelPlayerSwipe) { _cancelPlayerSwipe(); }
     closeSubSheets();
+    document.body.classList.remove('sheet-dragging');
+    playerSheet.classList.remove('is-dragging');
     playerSheet.style.transition = '';
     playerSheet.style.transform = '';
+    playerBackdrop.style.transition = '';
+    playerBackdrop.style.opacity = '';
     document.body.classList.remove('player-open');
     playerBackdrop.classList.remove('open');
     playerSheet.classList.remove('open');
+    // One clean post-close glass refresh after slide transition completes
+    _playerSettleTimer = setTimeout(function () {
+      try {
+        if (engine && engine.forceWalk) engine.forceWalk();
+        else if (engine && engine.invalidate) engine.invalidate();
+        if (engine && engine.wake) engine.wake();
+      } catch (e) {}
+    }, 360);
   }
 
   function openActionsSheet(trackId) {
@@ -1757,6 +1866,7 @@
         isVert = rawY > Math.abs(rawX) && sheet.scrollTop <= 2;
         if (!isVert) { active = false; return; }
         sheet.classList.add('is-dragging');
+        document.body.classList.add('sheet-dragging');
         if (backdropEl) backdropEl.style.transition = 'none';
       }
       var dtSec = Math.max(0.004, (now - lastT) / 1000);
@@ -1787,6 +1897,7 @@
       var shouldClose = curY > 96 || (vPxSec > 580 && curY > 28);
       if (shouldClose) {
         sheet.classList.remove('is-dragging');
+        document.body.classList.remove('sheet-dragging');
         sheet.style.transform = '';
         if (backdropEl) {
           backdropEl.style.transition = '';
@@ -1809,6 +1920,7 @@
           onDone: function () {
             cancelSpring = null;
             sheet.classList.remove('is-dragging');
+            document.body.classList.remove('sheet-dragging');
             sheet.style.transform = '';
             if (backdropEl) {
               backdropEl.style.transition = '';
@@ -1820,9 +1932,20 @@
     }
     sheet.addEventListener('touchend', finish, { passive: true });
     sheet.addEventListener('touchcancel', finish, { passive: true });
+    return function cancelAll() {
+      active = false; decided = false; isVert = false;
+      if (cancelSpring) { cancelSpring(); cancelSpring = null; }
+      sheet.classList.remove('is-dragging');
+      document.body.classList.remove('sheet-dragging');
+      sheet.style.transform = '';
+      if (backdropEl) {
+        backdropEl.style.transition = '';
+        backdropEl.style.opacity = '';
+      }
+    };
   }
 
-  attachSheetSwipe(playerSheet, closePlayer, playerBackdrop);
+  _cancelPlayerSwipe = attachSheetSwipe(playerSheet, closePlayer, playerBackdrop);
   attachSheetSwipe(trackActionsSheet, closeSubSheets, subSheetBackdrop);
   attachSheetSwipe(queueSheet, closeSubSheets, subSheetBackdrop);
   attachSheetSwipe(editTrackSheet, closeSubSheets, subSheetBackdrop);
@@ -2704,7 +2827,7 @@
               glow = glowPalette[Math.abs(_h) % glowPalette.length];
             }
             var cnt = ids.length;
-            return '<button type="button" class="pl-folder glass-folder" data-pl-id="' + escapeHtml(pl.id) + '" style="--pl-glow:' + glow + '">' +
+            return '<button type="button" class="pl-folder glass-folder" data-pl-id="' + escapeHtml(pl.id) + '" style="--pl-glow:' + safeCssColor(glow, glowPalette[0]) + '">' +
               '<div class="gf-wrap">' +
                 '<svg class="gf-back" viewBox="0 0 200 168" preserveAspectRatio="none" aria-hidden="true"><path d="' + gfBackPath + '"/></svg>' +
                 (hasPeek ? '<div class="gf-peek">' + peek(cL, 'p-left') + peek(cR, 'p-right') + peek(cC, 'p-center') + '</div>' : '') +
@@ -3956,7 +4079,7 @@
       var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'musica_v16.48_backup.json';
+      a.download = 'musica_v16.52_backup.json';
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
       toast('Копия сохранена');

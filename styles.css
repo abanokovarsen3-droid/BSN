@@ -5779,7 +5779,13 @@ html[data-theme="light"] .ss-pill-btn.lyr-action-btn {
 }
 
 /* === Smooth cold-launch reveal (eliminates iOS PWA safe-area + WebGL2 FOUC jump) === */
-/* v16.48: instant first paint enabled */
+html.is-booting #navHeader,
+html.is-booting .app-shell,
+html.is-booting .tabbar-dock,
+html.is-booting .miniplayer-dock {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 html.is-booting .view.active {
   animation: none !important;
 }
@@ -6618,4 +6624,22 @@ html:not(.no-webgl-glass) .lg-pop-menu[data-lg-surface] {
 html:not(.no-webgl-glass) [data-lg-surface] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* === MUSICA v16.50: Instant hide of sheet header buttons on close (zero flying button) === */
+.sub-sheet:not(.open) .sub-sheet-head,
+.sub-sheet:not(.open) .sub-sheet-head .ss-pill-btn,
+.sub-sheet:not(.open) .sub-sheet-head .ss-pill-btn [data-lg-layer],
+#settingsSheet:not(.open) .settings-close,
+#settingsSheet:not(.open) .settings-close [data-lg-layer],
+#addMusicSheet:not(.open) .add-music-done,
+#addMusicSheet:not(.open) .add-music-done [data-lg-layer] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+.sub-sheet:not(.open) {
+  overflow: hidden !important;
+  box-shadow: none !important;
 }
