@@ -6889,3 +6889,221 @@ html[data-theme="light"] #settingsCloseBtn.lg-btn-fallback {
   min-width: 48px !important;
   padding: 0 !important;
 }
+
+
+/* === v20.0 MENUS FIX: Stable CSS-like behavior + real WebGL2 glass + hide #ctxCloseBtn === */
+#ctxCloseBtn,
+.ctx-close-orb {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.ctx-overlay {
+  z-index: 1250 !important;
+}
+.ctx-stack {
+  will-change: transform, opacity;
+  transition: transform 280ms cubic-bezier(0.22, 1.08, 0.36, 1), opacity 180ms ease;
+}
+.ctx-preview,
+.ctx-menu,
+.lg-pop-menu {
+  overflow: visible !important;
+  clip-path: none !important;
+  scale: none !important;
+  translate: none !important;
+}
+.lib-popover {
+  overflow: visible !important;
+  clip-path: none !important;
+}
+.lg-pop-overlay {
+  z-index: 1200 !important;
+}
+.lg-pop-menu {
+  z-index: 1210 !important;
+}
+.ctx-preview > *:not([data-lg-layer]),
+.ctx-menu > *:not([data-lg-layer]),
+.lg-pop-menu > *:not([data-lg-layer]) {
+  position: relative;
+  z-index: 4;
+}
+/* Smoked glass fallback ONLY when WebGL2 canvas is missing/0x0 (never overrides healthy WebGL2 glass) */
+.ctx-preview.lg-menu-fallback,
+.ctx-menu.lg-menu-fallback,
+.lg-pop-menu.lg-menu-fallback {
+  background: rgba(24, 24, 28, 0.80) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16), 0 14px 40px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="light"] .ctx-preview.lg-menu-fallback,
+html[data-theme="light"] .ctx-menu.lg-menu-fallback,
+html[data-theme="light"] .lg-pop-menu.lg-menu-fallback {
+  background: rgba(246, 246, 250, 0.86) !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.09) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14) !important;
+}
+.ctx-preview-art {
+  overflow: hidden !important;
+}
+.ctx-preview-art img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+
+/* Lock background page scrolling while track context menu is open */
+.ctx-overlay,
+.ctx-overlay.open,
+.ctx-overlay .ctx-stack,
+.ctx-overlay .ctx-menu,
+.ctx-overlay .ctx-preview {
+  touch-action: none !important;
+  overscroll-behavior: contain !important;
+}
+html.ctx-open,
+body.ctx-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+
+/* Ensure #libSubFilterBtn is always visible on non-playlist libSub views (e.g. Все треки) */
+#navHeader.lib-no-add[data-hdr="libSub"]:not(.in-open-playlist) #libSubFilterBtn {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+
+/* === v20.0 COMPACT TITLES: Centered 2-line wrapping compact titles on blur bar across ALL sheets & navHeader === */
+.sub-sheet-head .ss-compact-title {
+  position: absolute !important;
+  left: 108px !important;
+  right: 108px !important;
+  top: 50% !important;
+  transform: translate3d(0, calc(-50% + 8px), 0) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  text-align: center !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.015em !important;
+  color: #f5f5f7 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  word-break: break-word !important;
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1.08, 0.36, 1) !important;
+  z-index: 22 !important;
+}
+#lyricsSheet .sub-sheet-head .ss-compact-title {
+  left: 132px !important;
+  right: 108px !important;
+}
+html[data-theme="light"] .sub-sheet-head .ss-compact-title {
+  color: #111113 !important;
+}
+.sub-sheet.has-compact-title .sub-sheet-head .ss-compact-title {
+  opacity: 1 !important;
+  transform: translate3d(0, -50%, 0) !important;
+}
+
+/* Also allow crisp 2-line wrapping centered titles in #navHeader */
+#navHeader .nav-compact-title {
+  white-space: normal !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  word-break: break-word !important;
+  line-height: 1.14 !important;
+  font-size: 15px !important;
+  text-align: center !important;
+}
+#navHeader[data-hdr="libSub"] .nav-compact-title {
+  text-align: center !important;
+}
+
+
+/* === v20.0 SETTINGS LARGE TITLE + COMPACT BLUR TITLE (matches all sub-sheets) === */
+#settingsSheet .settings-head h2 {
+  opacity: 0 !important;
+  transform: translate3d(0, 8px, 0) !important;
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1.08, 0.36, 1) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  align-self: center !important;
+  margin: 0 !important;
+  pointer-events: none !important;
+}
+#settingsSheet.has-compact-title .settings-head h2 {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) !important;
+}
+#settingsSheet .settings-body {
+  padding-top: 72px !important;
+}
+#settingsSheet .settings-body .sub-sheet-large-title {
+  margin: 0 2px 12px !important;
+}
+
+
+/* Center compact header title symmetrically on home, library & search (fixes left-aligned Медиатека) */
+#navHeader[data-hdr="library"] .nav-compact-title,
+#navHeader[data-hdr="home"] .nav-compact-title,
+#navHeader[data-hdr="search"] .nav-compact-title {
+  left: 120px !important;
+  right: 120px !important;
+  text-align: center !important;
+}
+
+
+/* True center for libSub whenever only a single 96px pill sits on the right (.lib-no-add or .in-open-playlist) */
+#navHeader.lib-no-add[data-hdr="libSub"] .nav-compact-title,
+#navHeader.in-open-playlist[data-hdr="libSub"] .nav-compact-title {
+  left: 120px !important;
+  right: 120px !important;
+  text-align: center !important;
+}
+/* When both pill + orb are on the right (Плейлисты), stay safely inside the gap and wrap to 2 lines */
+#navHeader:not(.lib-no-add):not(.in-open-playlist)[data-hdr="libSub"] .nav-compact-title {
+  left: 74px !important;
+  right: 180px !important;
+  text-align: center !important;
+}
+
+
+/* === v20.0 Strict #morphLeftBack hide on root tabs (native WebGL2 interactive glow on whole pill capsules) === */
+#navHeader[data-hdr="home"] #morphLeftBack,
+#navHeader[data-hdr="library"] #morphLeftBack,
+#navHeader[data-hdr="search"] #morphLeftBack,
+#navHeader[data-hdr="home"] #morphLeftBack [data-lg-layer],
+#navHeader[data-hdr="library"] #morphLeftBack [data-lg-layer],
+#navHeader[data-hdr="search"] #morphLeftBack [data-lg-layer] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+#navHeader .m-pill-static {
+  overflow: visible !important;
+}
+#navHeader .m-pill-static .lg-group-btn {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+

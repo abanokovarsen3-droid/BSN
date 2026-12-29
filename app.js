@@ -1543,11 +1543,29 @@
     if (!sheet) return;
     var body = sheet.querySelector('.sub-sheet-body');
     var blurBar = sheet.querySelector('.sub-sheet-blur');
+    var headEl = sheet.querySelector('.sub-sheet-head');
+    var compactEl = headEl ? headEl.querySelector('.ss-compact-title') : null;
+    if (headEl && !compactEl) {
+      compactEl = document.createElement('span');
+      compactEl.className = 'ss-compact-title';
+      compactEl.setAttribute('aria-hidden', 'true');
+      headEl.appendChild(compactEl);
+    }
+    var largeEl = sheet.querySelector('.sub-sheet-large-title');
+    var syncCompactText = function () {
+      if (compactEl && largeEl) {
+        var txt = (largeEl.textContent || '').trim();
+        if (compactEl.textContent !== txt) compactEl.textContent = txt;
+      }
+    };
+    syncCompactText();
     var syncBlur = function () {
       if (!body || !blurBar) return;
+      syncCompactText();
       var o = Math.max(0, Math.min(1, body.scrollTop / 42));
       blurBar.style.opacity = o.toFixed(3);
       sheet.classList.toggle('is-scrolled', body.scrollTop > 6);
+      sheet.classList.toggle('has-compact-title', body.scrollTop > 26);
     };
     if (body && !_mountedSubGlass.has(body)) {
       _mountedSubGlass.add(body);
@@ -2884,7 +2902,7 @@
     activeLibSection = key;
     if (key === 'playlists' && (libFilterMode === 'fav' || libFilterMode === 'downloaded')) libFilterMode = 'all';
     if (key !== 'playlists' && (libFilterMode === 'nonempty' || libFilterMode === 'empty')) libFilterMode = 'all';
-    if (navHeader) navHeader.classList.toggle('lib-no-add', key !== 'playlists');
+    if (navHeader) { navHeader.classList.toggle('lib-no-add', key !== 'playlists'); if (key !== 'playlists') navHeader.classList.remove('in-open-playlist'); }
     document.getElementById('libMain').style.display = 'none';
     document.getElementById('libSub').classList.add('active');
     syncHeader('libSub', libTitles[key] || 'Раздел');
@@ -3440,9 +3458,14 @@
         radius: radius,
         material: 'headerFrost',
         appearance: currentTheme(),
-        interactive: interactive
+        interactive: false
       });
-      glassHandles.push({ handle: g, radius: radius });
+      glassHandles.push({ el: el, handle: g, radius: radius });
+      if (el.classList && (el.classList.contains('lg-pop-menu') || el.classList.contains('ctx-menu'))) {
+        _syncMenuGlassFallback(el);
+        requestAnimationFrame(function () { _syncMenuGlassFallback(el); });
+        setTimeout(function () { _syncMenuGlassFallback(el); }, 220);
+      }
     } catch (e) {}
   }
   function wakeGlassFor(el) {
@@ -4340,9 +4363,13 @@
         _sBody.addEventListener('scroll', function () {
           var o = Math.max(0, Math.min(1, _sBody.scrollTop / 42));
           _sBlur.style.opacity = o.toFixed(3);
+          settingsSheet.classList.toggle('is-scrolled', _sBody.scrollTop > 6);
+          settingsSheet.classList.toggle('has-compact-title', _sBody.scrollTop > 26);
         }, { passive: true });
       }
       _sBlur.style.opacity = Math.max(0, Math.min(1, _sBody.scrollTop / 42)).toFixed(3);
+      settingsSheet.classList.toggle('is-scrolled', _sBody.scrollTop > 6);
+      settingsSheet.classList.toggle('has-compact-title', _sBody.scrollTop > 26);
     }
     var _needFirstWarm = !_settingsControlsWarmed;
     if (_needFirstWarm || _segLastW === 0) {
@@ -4721,33 +4748,47 @@
     document.getElementById('ctxSub').textContent = (tr.artist || 'Неизвестен') + (tr.album ? ' · ' + tr.album : '');
     document.getElementById('ctxFavLabel').textContent = tr.fav ? 'Убрать из избранного' : 'В избранное';
     ensureCtxGlass();
-    var _orbOpen = document.getElementById('ctxCloseBtn'); if (_orbOpen) _orbOpen.hidden = false;
-    // UiUi TargetedPreview + ContextMenuFlocker: launch preview card from source row rect
+    var _orbOpen = document.getElementById('ctxCloseBtn'); if (_orbOpen) _orbOpen.hidden = true;
     var _srcRow = document.querySelector('.track-row[data-tid="' + tid + '"], .track-row[data-id="' + tid + '"], [data-track-id="' + tid + '"]');
-    var _prevCard = ctxOverlay.querySelector('.ctx-preview');
-    if (_srcRow && _prevCard && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    // Mirror exact cover artwork from source row if tr.cover wasn't already populated
+    if (_srcRow && ctxArt && !tr.cover) {
+      var _rowArt = _srcRow.querySelector('.track-art, .t-art, .art, .track-cover, .cover');
+      if (_rowArt) {
+        var _rowImg = _rowArt.querySelector('img');
+        if (_rowImg && _rowImg.src) {
+          ctxArt.innerHTML = '<img src="' + safeImgSrc(_rowImg.src) + '" alt="" decoding="async">';
+        } else if (_rowArt.innerHTML && _rowArt.innerHTML.trim()) {
+          ctxArt.innerHTML = _rowArt.innerHTML;
+          if (_rowArt.style && _rowArt.style.background) ctxArt.style.background = _rowArt.style.background;
+        }
+      }
+    }
+    var _ctxStack = document.getElementById('ctxStack') || ctxOverlay.querySelector('.ctx-stack');
+    if (_srcRow && _ctxStack && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       var _sr = _srcRow.getBoundingClientRect();
-      _prevCard.classList.remove('is-targeted-enter');
-      _prevCard.style.opacity = '0.35';
-      _prevCard.style.transform = 'none';
-      ctxOverlay.classList.add('open');
-      var _pr = _prevCard.getBoundingClientRect();
-      var _dx = (_sr.left + _sr.width / 2) - (_pr.left + _pr.width / 2);
-      var _dy = (_sr.top + _sr.height / 2) - (_pr.top + _pr.height / 2);
-      var _sx = Math.max(0.75, Math.min(1.08, _sr.width / Math.max(1, _pr.width)));
-      var _sy = Math.max(0.65, Math.min(1.08, _sr.height / Math.max(1, _pr.height)));
-      _prevCard.style.transform = 'translate3d(' + _dx.toFixed(1) + 'px, ' + _dy.toFixed(1) + 'px, 0) scale(' + _sx.toFixed(3) + ', ' + _sy.toFixed(3) + ')';
-      void _prevCard.offsetWidth;
-      _prevCard.classList.add('is-targeted-enter');
-      _prevCard.style.opacity = '1';
-      _prevCard.style.transform = 'translate3d(0, 0, 0) scale(1, 1)';
+      _ctxStack.style.transition = 'none';
+      _ctxStack.style.opacity = '0.2';
+      _ctxStack.style.transform = 'none';
+      ctxOverlay.classList.add('open'); document.documentElement.classList.add('ctx-open'); document.body.classList.add('ctx-open');
+      var _stRect = _ctxStack.getBoundingClientRect();
+      var _originX = Math.max(0, Math.min(_stRect.width, (_sr.left + _sr.width / 2) - _stRect.left));
+      var _originY = Math.max(0, Math.min(_stRect.height, (_sr.top + _sr.height / 2) - _stRect.top));
+      var _dy = (_sr.top + _sr.height / 2) - (_stRect.top + _stRect.height * 0.25);
+      _dy = Math.max(-220, Math.min(220, _dy));
+      _ctxStack.style.transformOrigin = _originX.toFixed(1) + 'px ' + _originY.toFixed(1) + 'px';
+      _ctxStack.style.transform = 'translate3d(0, ' + _dy.toFixed(1) + 'px, 0) scale(0.86)';
+      void _ctxStack.offsetWidth;
+      _ctxStack.style.transition = '';
+      _ctxStack.style.opacity = '1';
+      _ctxStack.style.transform = 'translate3d(0, 0, 0) scale(1)';
       setTimeout(function () {
-        _prevCard.classList.remove('is-targeted-enter');
-        _prevCard.style.transform = '';
-        _prevCard.style.opacity = '';
-      }, 360);
+        _ctxStack.style.transform = '';
+        _ctxStack.style.opacity = '';
+        _ctxStack.style.transformOrigin = '';
+        ensureCtxGlass();
+      }, 320);
     } else {
-      ctxOverlay.classList.add('open');
+      ctxOverlay.classList.add('open'); document.documentElement.classList.add('ctx-open'); document.body.classList.add('ctx-open');
     }
     if (window.UiUiFeedback) window.UiUiFeedback.impact('medium');
     trackDrive(document.getElementById('ctxStack'), 480);
@@ -4755,37 +4796,65 @@
     try { if (engine && engine.wake) engine.wake(); } catch (e) {}
   }
   var _ctxGlassMounted = false;
+  function _syncMenuGlassFallback(el) {
+    if (!el) return;
+    var c = el.querySelector('[data-lg-layer] canvas');
+    var ok = !!(c && c.width > 0 && c.height > 0 && el.hasAttribute('data-lg-surface'));
+    el.classList.toggle('lg-menu-fallback', !ok);
+  }
   function ensureCtxGlass() {
-    if (_ctxGlassMounted) return;
-    _ctxGlassMounted = true;
     var mat = 'headerFrost';
     var th = currentTheme();
-    var orb = document.getElementById('ctxCloseBtn');
     var prev = ctxOverlay ? ctxOverlay.querySelector('.ctx-preview') : null;
     var menu = ctxOverlay ? ctxOverlay.querySelector('.ctx-menu') : null;
-    if (orb) {
-      var gOrb = api.glass(orb, { radius: 'capsule', material: mat, appearance: th, interactive: true });
-      glassHandles.push({ handle: gOrb, radius: 'capsule' });
+    if (!_ctxGlassMounted) {
+      _ctxGlassMounted = true;
+      if (prev) {
+        var gPrev = api.glass(prev, { radius: 24, material: mat, appearance: th, interactive: false });
+        glassHandles.push({ el: prev, handle: gPrev, radius: 24 });
+      }
+      if (menu) {
+        var gMenu = api.glass(menu, { radius: 24, material: mat, appearance: th, interactive: false });
+        glassHandles.push({ el: menu, handle: gMenu, radius: 24 });
+      }
     }
-    if (prev) {
-      var gPrev = api.glass(prev, { radius: 24, material: mat, appearance: th, interactive: true });
-      glassHandles.push({ handle: gPrev, radius: 24 });
-    }
-    if (menu) {
-      var gMenu = api.glass(menu, { radius: 24, material: mat, appearance: th, interactive: true });
-      glassHandles.push({ handle: gMenu, radius: 24 });
-    }
+    [prev, menu].forEach(function (el) {
+      if (!el) return;
+      _syncMenuGlassFallback(el);
+      requestAnimationFrame(function () { _syncMenuGlassFallback(el); });
+      setTimeout(function () {
+        _syncMenuGlassFallback(el);
+        for (var i = 0; i < glassHandles.length; i++) {
+          var it = glassHandles[i];
+          if (it && it.handle && it.el === el) {
+            try { it.handle.update({ radius: 24, material: 'headerFrost', appearance: currentTheme(), interactive: false }); } catch (e) {}
+          }
+        }
+      }, 220);
+    });
   }
   function closeTrackContextMenu() {
-    if (ctxOverlay) ctxOverlay.classList.remove('open');
+    if (ctxOverlay) ctxOverlay.classList.remove('open'); document.documentElement.classList.remove('ctx-open'); document.body.classList.remove('ctx-open');
     var _orbClose = document.getElementById('ctxCloseBtn'); if (_orbClose) _orbClose.hidden = true;
     ctxTrackId = null;
     releaseAllDrives();
   }
   if (ctxOverlay) {
     ctxOverlay.addEventListener('click', function (e) {
-      if (e.target === ctxOverlay) closeTrackContextMenu();
+      if (!e.target || !e.target.closest || !e.target.closest('.ctx-preview, .ctx-menu')) {
+        closeTrackContextMenu();
+      }
     });
+    ctxOverlay.addEventListener('touchmove', function (e) {
+      if (ctxOverlay.classList.contains('open') && e.cancelable) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+    ctxOverlay.addEventListener('wheel', function (e) {
+      if (ctxOverlay.classList.contains('open') && e.cancelable) {
+        e.preventDefault();
+      }
+    }, { passive: false });
     // UiUi ActionScrubbingHandoff: scrub across context menu rows in one continuous gesture
     var _scrubActive = false;
     var _scrubItem = null;
@@ -5105,6 +5174,9 @@
       pop.style.setProperty('--morph-origin', xPct + '% 0%');
     });
   }, true);
+
+
+  
 
 })();
 
