@@ -6884,3 +6884,18 @@ html[data-theme="light"] #settingsCloseBtn.lg-btn-fallback {
   padding-top: 72px !important;
 }
 
+
+
+/* Fix #settingsCloseBtn size (match 48x48 header orbs) & vertically center #settingsSheet .settings-head in 70px blur bar */
+#settingsSheet .settings-head {
+  height: 70px !important;
+  padding: 0 16px !important;
+  align-items: center !important;
+}
+#settingsCloseBtn,
+.settings-close {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  padding: 0 !important;
+}
