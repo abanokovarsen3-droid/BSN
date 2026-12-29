@@ -6606,11 +6606,11 @@
   })();
 
   renderAll();
-  hydrateFromIDB();
 
-  // Reveal UI as soon as the first frame is painted instead of waiting for a fixed timer.
+  // Reveal UI smoothly on the first painted frame, then hydrate IDB covers after paint.
   requestAnimationFrame(function () {
     document.documentElement.classList.remove('is-booting');
+    setTimeout(hydrateFromIDB, 0);
     try { if (engine && engine.invalidate) engine.invalidate(); } catch (e) {}
     try { if (engine && engine.wake) engine.wake(); } catch (e) {}
     try {

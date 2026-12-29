@@ -424,7 +424,7 @@ html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--f
 #view-home>.ios-large-title,#libMain>.ios-large-title,#searchMain>.ios-large-title{height:48px;margin:0 0 14px;display:flex;align-items:center;font-size:32px;line-height:1;padding-right:60px}
 #libMain>.ios-large-title{padding-right:112px}
 #libSub>.ios-large-title,#searchSub>.ios-large-title{margin:58px 0 16px}
-body.settings-open #navHeader{opacity:0.45;pointer-events:none;transition:opacity 200ms ease}
+body.settings-open #navHeader{pointer-events:none;transition:opacity 200ms ease}
 #navHeader{transition:opacity 200ms ease}
 .view{display:none}
 .view.active{display:block;animation:viewFade 0.16s ease}
@@ -674,7 +674,7 @@ html[data-theme="light"] .track-more-btn:active{background:rgba(0,0,0,0.06)}
 #navHeader[data-hdr="home"] #morphLeftBack,#navHeader[data-hdr="library"] #morphLeftBack,#navHeader[data-hdr="search"] #morphLeftBack{opacity:0!important;pointer-events:none!important;transform:scale(0.85)!important}
 .ios-appear-card{background:#252527;border-radius:26px;padding:20px 16px 4px;margin-bottom:12px;border:0}
 html[data-theme="light"] .ios-appear-card{background:#ffffff;border:0}
-body.settings-open #navHeader{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.settings-open #navHeader{pointer-events:none!important}
 .ctx-overlay:not(.open){display:none!important}
 .ctx-overlay:not(.open) .ctx-close-orb{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 #settingsSheet{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:0!important}
@@ -898,6 +898,7 @@ html[data-theme="light"] .ss-pill-btn.lyr-action-btn{background:rgba(0, 0, 0, 0.
 @media (min-width: 768px){body{display:flex;flex-direction:column;align-items:center}
 main.app-shell{width:100%;max-width:440px;margin-left:auto;margin-right:auto}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
+#navHeader,.app-shell,.tabbar-dock,.miniplayer-dock{transition:opacity 180ms cubic-bezier(0.22, 1, 0.36, 1)}
 html.is-booting #navHeader,html.is-booting .app-shell,html.is-booting .tabbar-dock,html.is-booting .miniplayer-dock{opacity:0!important;pointer-events:none!important}
 html.is-booting .view.active{animation:none!important}
 #navHeader,.app-shell{transition:opacity 100ms ease-out}
@@ -1012,7 +1013,7 @@ html[data-theme="light"] #navHeader .m-pill-static{background-color:rgba(248, 24
 #navHeader[data-hdr="home"] #hdrHomePill .lg-group-btn,#navHeader[data-hdr="library"] #hdrLibPill .lg-group-btn,#navHeader[data-hdr="libSub"] #hdrLibSubPill .lg-group-btn,#navHeader[data-hdr="search"] #hdrSearchPill .lg-group-btn{pointer-events:auto!important}
 #navHeader[data-hdr="libSub"] #hdrLibSubPill{right:74px!important}
 #navHeader.lib-no-add[data-hdr="libSub"] #hdrLibSubPill,#navHeader.in-open-playlist[data-hdr="libSub"] #hdrLibSubPill{right:16px!important}
-body.settings-open #navHeader .m-pill-static{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.settings-open #navHeader .m-pill-static{pointer-events:none!important}
 [data-lg-layer]{pointer-events:none!important}
 .sub-sheet-head .ss-pill-btn,#addMusicDoneBtn,.add-music-done,#settingsCloseBtn,.settings-close{position:relative!important;isolation:isolate!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;height:44px!important;min-width:44px!important;border-radius:999px!important;scale:none!important;translate:none!important;transform:none!important;transition:filter 120ms ease!important;z-index:25!important;overflow:visible!important}
 .sub-sheet.open .sub-sheet-head .ss-pill-btn,#addMusicSheet.open #addMusicDoneBtn,#addMusicSheet.open .add-music-done,#settingsSheet.open #settingsCloseBtn,#settingsSheet.open .settings-close{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
