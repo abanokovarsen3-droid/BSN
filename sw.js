@@ -1,5 +1,5 @@
-/* MUSICA v1.5 Service Worker (network-first app shell + cache-first static assets) */
-const CACHE_NAME = 'musica-v1.5.1-shell';
+/* MUSICA v1.6.1 Service Worker (network-first app shell + cache-first static assets) */
+const CACHE_NAME = 'musica-v1.6.1-shell-final';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -34,7 +34,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('musica-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -67,7 +67,14 @@ function networkFirst(req) {
     .then((resp) => {
       if (resp && resp.ok) {
         const copy = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        const url = new URL(req.url);
+        // Normalize versioned shell asset keys so offline fallback stays consistent
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(req, copy.clone());
+          if (url.search && isAppShellRequest(req, url)) {
+            cache.put(url.origin + url.pathname, copy);
+          }
+        }).catch(() => null);
       }
       return resp;
     })
@@ -97,7 +104,7 @@ self.addEventListener('fetch', (event) => {
         .then((resp) => {
           if (resp && resp.ok) {
             const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => null);
           }
           return resp;
         })

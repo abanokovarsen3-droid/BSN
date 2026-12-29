@@ -1,44 +1,46 @@
-# MUSICA v1.5 — Performance & Glass Stability
+# MUSICA v1.6.1 — Release & Optimization Notes
 
-## High-confidence fixes
+## Ключевые исправления v1.6.1
 
-### 1. Prevent invalid callbacks from entering the glass render loop
-`UiUiSpring.animate()` previously called `LiquidGlassHQ.animateGlass()` with no
-argument on every animation frame. The public API forwards its argument to the
-engine's `animate(callback)` method, which stores it in a Set and invokes it as a
-function during rendering. An undefined callback can throw and interrupt the
-glass render loop.
+### 1. Полное и безопасное резервное копирование
+- Экспорт **полной копии** теперь сохраняет метаданные, плейлисты, избранное, историю прослушивания, пользовательские категории, настройки приложения (`localStorage`), отдельное хранилище обложек `covers` (IndexedDB) и аудиофайлы `audio` (IndexedDB).
+- Восстановление выполняет предварительную проверку схемы, валидацию записей и декодирование base64 **до** изменения текущего состояния или очистки IndexedDB, предотвращая потерю библиотеки при повреждённом файле.
+- При восстановлении полной копии корректно синхронизируются оба хранилища (`audio` и `covers`), включая случай пустого массива `audio: []` (устаревшие файлы очищаются).
+- При восстановлении копии без аудио удаляются «осиротевшие» записи `audio` и `covers`, не принадлежащие восстановленным трекам, чтобы в IndexedDB не оставался мусор.
+- Поддерживается импорт устаревших форматов резервных копий (v1.0 / v1.6).
 
-The spring driver now calls `engine.wake()` instead. This keeps the renderer
-awake while the spring is active without registering an invalid callback or
-forcing a full invalidation/re-walk on every spring frame.
+### 2. Точный поиск дубликатов
+- При импорте локальных аудиофайлов вычисляется контрольная сумма `SHA-256` (`crypto.subtle.digest`).
+- Группировка разделена на **Точные совпадения** (совпадение `SHA-256` либо размера, длительности в пределах ±1 сек и пары «исполнитель + название») и **Потенциальные совпадения** (совпадение нормализованных «название + исполнитель» при отличающихся или отсутствующих размере/длительности).
+- Совпадение одного только названия у разных исполнителей дубликатом не считается.
+- При удалении синхронно очищаются метаданные, плейлисты, `blobUrls` и записи в `audio` / `covers` IndexedDB.
 
-### 2. Keep CSS fallback active until WebGL actually draws again
-The WebGL context-restored callback previously removed `no-webgl-glass`
-immediately after rebuilding GPU resources. Resource reconstruction is not the
-same as a successful rendered frame.
+### 3. Сортировка по дате добавления (`addedAt`)
+- Во всех подборках (`Главная`, `Медиатека → Недавно добавлено`, `Поиск → Недавно добавлено`) убран `reverse()` исходного массива — используется не-мутирующая сортировка по реальным меткам `addedAt` с резервным извлечением времени из `id`.
 
-That premature class removal is removed. The renderer's existing successful
-draw path is responsible for removing `no-webgl-glass` only after `draw()`
-returns success with visible surfaces. This avoids a blank/partially restored
-glass state during context recovery.
+### 4. Синхронизация версий и кэша
+- Версия обновлена до `1.6.1` в `index.html`, `manifest.json`, `sw.js`, `README.md`, `OPTIMIZATION_NOTES.md`, настройках, диагностике и именах резервных копий (`musica_v1.6.1_backup.json` / `musica_v1.6.1_full_backup.json`).
 
-### 3. PWA cache/version update
-- Bumped CSS/JS asset query versions to `1.5`.
-- Changed the Service Worker cache name to a unique v1.5 cache.
-- This forces installed PWAs to fetch the updated shell instead of silently
-  reusing stale app assets.
+## Глубокая оптимизация (без изменения дизайна)
+- **LRU-кэш Object URL (`_BLOB_URL_LIMIT = 8`)**: старые аудио-ссылки освобождаются через `URL.revokeObjectURL`, текущий трек (`currentTrackId`) защищён от вытеснения.
+- **Отказ от раннего закрепления blob URL при массовом импорте**: аудио сохраняется в IndexedDB и загружается лениво через `ensureTrackBlobUrl()`.
+- **Мемоизация индексов медиатеки (`_libCache`)**: кэширование `getUnifiedCategories()`, `getNormalizedArtists()`, `getNormalizedAlbums()` и `computeCounts()` с автоматической инвалидацией при `saveStore()`, `saveStoreDebounced()` и `hydrateFromIDB()`.
+- **Устранение `O(n²)` в `getUnifiedCategories()`**: замена `tracks.indexOf(trackObj)` на `Set`.
+- **`O(1)` поиск треков**: все 18 линейных вызовов `state.tracks.find(...)` переведены на `_findTrackById()`, проверка ссылки массива в `_getTrackMap()`.
+- **Liquid Glass**: визуальные параметры, стили и анимации не изменялись.
 
-## Deliberately not changed
-- WebGL shader code and glass materials/presets.
-- `preserveDrawingBuffer`: the renderer uses its WebGL canvas as a source for
-  2D surface copies; changing this without device testing could break output.
-- Glass surface geometry, tab bar layout, colors, and animations.
-- General CSS blur strengths, to avoid changing the approved visual design.
+## Финальная стабилизация (MUSICA 1.6.1)
+- **Атомарное восстановление IndexedDB (`_idbReplaceStoresAtomic`)**: при восстановлении полной копии `audio` и `covers` (и `covers` при восстановлении метаданных) запись выполняется в одной `readwrite`-транзакции с автоматическим откатом при ошибке или нехватке квоты.
+- **Проверка `ar.data`**: строгая валидация типа строки перед base64-декодированием аудиозаписи.
+- **Дубликаты (ручной и групповой выбор)**: чекбоксы для каждой записи, кнопка «Выбрать копии» на группу, «Выбрать точные копии», «Снять», «Удалить выбранные» (без автоматического удаления).
+- **Service Worker (`sw.js`)**: перехват ошибок `caches.open()` при записи в кэш, исключены необработанные промисы.
+- **README.md**: исправлена опечатка кодировки в описании.
 
-## Validation
-- `node --check` passed for app.js, glass-engine.js, and sw.js.
-- Static assertions confirmed the invalid no-argument `animateGlass()` call
-  and premature context-restored fallback removal are absent.
-- Real iPhone Safari/PWA testing is still required for GPU memory, context loss,
-  long-session stability, and frame pacing.
+
+## Дополнительная финальная доработка
+- Экспорт теперь использует строгие чтения IndexedDB: ошибка чтения `audio` или `covers` прерывает экспорт вместо создания неполной копии.
+- Для аудиофайлов и обложек в новых копиях добавляются SHA-256 контрольные суммы; при импорте выполняется проверка Base64, размера, уникальности ID и контрольных сумм до восстановления.
+- Восстановление проверяет связь записей с треками, делает атомарную запись IndexedDB и проверяет результат сохранения состояния и настроек. При ошибке предпринимается откат к предыдущим данным.
+- Удаление дубликатов выполняется одной транзакцией `audio` + `covers`; состояние и плейлисты обновляются только после успешного удаления. При ошибке сохранения метаданных выполняется возврат выбранных бинарных записей.
+- Массовая загрузка всех обложек при запуске удалена: обложки запрашиваются из IndexedDB по ID отображаемых треков.
+- Service Worker удаляет только устаревшие кеши с префиксом `musica-` и не затрагивает кеши других приложений на том же origin.

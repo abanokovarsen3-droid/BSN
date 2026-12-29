@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v1.3 — Liquid Glass</title>
+<title>MUSICA v1.6.1 — Liquid Glass</title>
 
 <script>
 (function () {
@@ -36,10 +36,10 @@
   }, 180);
 })();
 </script>
-<link rel="preload" as="style" href="./styles.css?v=1.5.1">
+<link rel="preload" as="style" href="./styles.css?v=1.6.1">
 <link rel="preload" as="script" href="./glass-engine.js">
 <link rel="preload" as="script" href="./app.js">
-<link rel="stylesheet" href="./styles.css?v=1.5.1">
+<link rel="stylesheet" href="./styles.css?v=1.6.1">
 </head>
 <body>
 
@@ -123,7 +123,7 @@
         </button>
         <button type="button" class="lib-card" data-lib="artists">
           <span class="lib-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.1" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg></span>
-          <span class="lib-name">Авторы</span>
+          <span class="lib-name">Исполнители</span>
           <span class="lib-count" id="cntArtists">0</span>
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
@@ -169,7 +169,7 @@
         <div class="lg-search-pill" id="lgSearchPill">
           <div class="lg-search-inner">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6l4.6 4.6"/></svg>
-            <input type="search" class="lg-search-input" id="searchInput" inputmode="search" enterkeyhint="search" placeholder="Артисты и песни" autocomplete="off">
+            <input type="search" class="lg-search-input" id="searchInput" inputmode="search" enterkeyhint="search" placeholder="Исполнители и песни" autocomplete="off">
           </div>
         </div>
         <button type="button" class="lg-search-cancel" id="lgSearchCancel" aria-label="Отменить поиск">
@@ -179,7 +179,7 @@
       <div id="genreGrid">
         <h2 class="search-cat-heading">Категории</h2>
         <div class="ios-search-browse" id="searchDynBrowse"></div>
-        <h2 class="search-cat-heading" style="margin-top:22px">Без метаданных</h2>
+        <h2 class="search-cat-heading" style="margin-top:22px">Проверка медиатеки</h2>
         <div class="search-quick-card">
           <button type="button" class="sq-row" data-browse="nocover">
             <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg></span>
@@ -188,8 +188,18 @@
           </button>
           <button type="button" class="sq-row" data-browse="nolyrics">
             <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-            <span class="sq-name">Без текста</span>
+            <span class="sq-name">Без текста песни</span>
             <span class="sq-cnt" id="sCntNoLyrics"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="noartist">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.4"/><path d="M5 20c0-3.5 3.1-5.8 7-5.8s7 2.3 7 5.8"/></svg></span>
+            <span class="sq-name">Без исполнителя</span>
+            <span class="sq-cnt" id="sCntNoArtist"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+          <button type="button" class="sq-row" data-browse="noalbum">
+            <span class="sq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.6"/></svg></span>
+            <span class="sq-name">Без альбома</span>
+            <span class="sq-cnt" id="sCntNoAlbum"></span><svg class="sq-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
           </button>
         </div>
       </div>
@@ -204,7 +214,7 @@
 </main>
 
 
-<!-- Fullscreen MUSICA v1.0 Player Sheet -->
+<!-- Fullscreen MUSICA v1.6.1 Player Sheet -->
 <div class="player-backdrop" id="playerBackdrop" data-lg-ignore></div>
 <div class="player-sheet has-tint" id="playerSheet" data-lg-ignore role="dialog" aria-modal="true" aria-label="Плеер">
   <img class="ps-bg-art" id="psBgArt" alt="" />
@@ -259,7 +269,7 @@
     <button type="button" class="ps-ctrl is-muted" id="psLyricsBtn" aria-label="Текст песни">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
     </button>
-    <button type="button" class="ps-ctrl is-muted" id="psSpeedBtn" aria-label="Эквалайзер и скорость">
+    <button type="button" class="ps-ctrl is-muted" id="psSpeedBtn" aria-label="Аудионастройки">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
     </button>
     <button type="button" class="ps-ctrl is-muted" id="psQueueBtn" aria-label="Очередь">
@@ -277,7 +287,6 @@
 
 <div class="sub-sheet" id="trackActionsSheet" role="dialog" aria-modal="true" aria-label="Действия трека">
   <div class="sub-sheet-blur" aria-hidden="true"></div>
-  <div class="sheet-grabber-pill" aria-hidden="true"></div>
   <div class="sub-sheet-head">
     <span class="ss-head-spacer"></span>
     <button type="button" class="ss-pill-btn" id="taCloseBtn"><span>Готово</span></button>
@@ -289,7 +298,7 @@
   <div class="ss-card">
     <button type="button" class="ss-row" id="taPlayNextBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/></svg>
-      <span class="ss-row-text">Играть следующим</span>
+      <span class="ss-row-text">Воспроизвести следующим</span>
     </button>
     <button type="button" class="ss-row" id="taFavBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0116.5 2.3C19.58 2.3 22 4.72 22 7.8c0 3.78-3.4 6.86-8.55 11.49L12 20.6z"/></svg>
@@ -301,55 +310,15 @@
     </button>
   </div>
 
-  <div class="ss-label">Параметры трека</div>
-  <div class="ss-card">
-    <div class="ss-row ss-row-select">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 1010 10"/><path d="M12 6v6l4 2"/></svg>
-      <span class="ss-row-text">Скорость воспроизведения</span>
-      <span class="ss-select-val"><span id="taSpeedVal">1×</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg></span>
-      <select class="ss-native-select" id="taSpeedSelect" aria-label="Скорость">
-        <option value="0.5">0.5×</option>
-        <option value="0.75">0.75×</option>
-        <option value="1" selected>1×</option>
-        <option value="1.25">1.25×</option>
-        <option value="1.5">1.5×</option>
-        <option value="1.75">1.75×</option>
-        <option value="2">2×</option>
-      </select>
-    </div>
-    <button type="button" class="ss-row" id="taAbBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
-      <span class="ss-row-text">Повтор отрезка A–B</span>
-      <span class="ss-val" id="taAbVal">Выкл</span>
-    </button>
-    <div class="ss-row ss-row-select">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-      <span class="ss-row-text">Таймер сна</span>
-      <span class="ss-select-val"><span id="taSleepVal">Выкл</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg></span>
-      <select class="ss-native-select" id="taSleepSelect" aria-label="Таймер сна">
-        <option value="off" selected>Выкл</option>
-        <option value="15">15 мин</option>
-        <option value="30">30 мин</option>
-        <option value="45">45 мин</option>
-        <option value="60">60 мин</option>
-        <option value="end">В конце трека</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="ss-label">Действия</div>
+  <div class="ss-label">Управление треком</div>
   <div class="ss-card">
     <button type="button" class="ss-row" id="taEditBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-      <span class="ss-row-text">Изменить трек, обложку и текст</span>
+      <span class="ss-row-text">Редактировать трек</span>
     </button>
     <button type="button" class="ss-row" id="taShareBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-      <span class="ss-row-text">Поделиться треком</span>
-    </button>
-    <button type="button" class="ss-row" id="taAddMoreBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      <span class="ss-row-text">Добавить музыку</span>
+      <span class="ss-row-text">Поделиться</span>
     </button>
     <button type="button" class="ss-row danger" id="taDeleteBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
@@ -361,7 +330,6 @@
 
 <div class="sub-sheet" id="queueSheet" role="dialog" aria-modal="true" aria-label="Очередь">
   <div class="sub-sheet-blur" aria-hidden="true"></div>
-  <div class="sheet-grabber-pill" aria-hidden="true"></div>
   <div class="sub-sheet-head">
     <span class="ss-head-spacer"></span>
     <button type="button" class="ss-pill-btn" id="qCloseBtn"><span>Готово</span></button>
@@ -385,7 +353,6 @@
 
 <div class="sub-sheet" id="editTrackSheet" role="dialog" aria-modal="true" aria-label="Редактировать трек">
   <div class="sub-sheet-blur" aria-hidden="true"></div>
-  <div class="sheet-grabber-pill" aria-hidden="true"></div>
   <div class="sub-sheet-head">
     <button type="button" class="ss-pill-btn" id="edCancelBtn"><span>Отмена</span></button>
     <button type="button" class="ss-pill-btn primary" id="edSaveBtn"><span>Сохранить</span></button>
@@ -410,6 +377,7 @@
     <div class="edit-field"><label for="edTitle">Название</label><input id="edTitle" type="text" placeholder="Без названия" autocomplete="off" enterkeyhint="next"></div>
     <div class="edit-field"><label for="edArtist">Исполнитель</label><input id="edArtist" type="text" placeholder="Неизвестен" autocomplete="off" enterkeyhint="next"></div>
     <div class="edit-field"><label for="edAlbum">Альбом</label><input id="edAlbum" type="text" placeholder="Необязательно" autocomplete="off" enterkeyhint="next"></div>
+    <div class="edit-field"><label for="edYear">Год</label><input id="edYear" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Например, 2024" autocomplete="off" enterkeyhint="next"></div>
     <div class="edit-field"><label for="edGenre">Жанр (тег ID3)</label><input id="edGenre" type="text" placeholder="Без жанра" autocomplete="off" enterkeyhint="next"></div>
     <div class="edit-field"><label for="edCategory">Категория</label><input id="edCategory" type="text" placeholder="Без категории" autocomplete="off" enterkeyhint="done"></div>
   </div>
@@ -422,15 +390,14 @@
   </div>
   </div>
 </div>
-<div class="sub-sheet" id="eqSheet" role="dialog" aria-modal="true" aria-label="Эквалайзер и скорость">
+<div class="sub-sheet" id="eqSheet" role="dialog" aria-modal="true" aria-label="Аудионастройки">
   <div class="sub-sheet-blur" aria-hidden="true"></div>
-  <div class="sheet-grabber-pill" aria-hidden="true"></div>
   <div class="sub-sheet-head">
     <span class="ss-head-spacer"></span>
     <button type="button" class="ss-pill-btn" id="eqCloseBtn"><span>Готово</span></button>
   </div>
   <div class="sub-sheet-body">
-  <h2 class="sub-sheet-large-title">Эквалайзер</h2>
+  <h2 class="sub-sheet-large-title">Аудионастройки</h2>
   <div class="ss-label">Пресеты</div>
   <div class="ss-card" id="eqPresetList">
     <button type="button" class="ss-row no-icon" data-eq="flat">
@@ -450,7 +417,7 @@
       <svg class="eq-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
     </button>
   </div>
-  <div class="ss-label" style="margin-top:18px">Скорость</div>
+  <div class="ss-label" style="margin-top:18px">Инструменты воспроизведения</div>
   <div class="ss-card">
     <div class="ss-row ss-row-select">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a10 10 0 1010 10"/><path d="M12 6v6l4 2"/></svg>
@@ -466,20 +433,37 @@
         <option value="2">2×</option>
       </select>
     </div>
+    <button type="button" class="ss-row" id="eqAbBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
+      <span class="ss-row-text">Повтор отрезка A–B</span>
+      <span class="ss-val" id="taAbVal">Выкл</span>
+    </button>
+    <div class="ss-row ss-row-select">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <span class="ss-row-text">Таймер сна</span>
+      <span class="ss-select-val"><span id="eqSleepVal">Выкл</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/></svg></span>
+      <select class="ss-native-select" id="eqSleepSelect" aria-label="Таймер сна">
+        <option value="off" selected>Выкл</option>
+        <option value="15">15 мин</option>
+        <option value="30">30 мин</option>
+        <option value="45">45 мин</option>
+        <option value="60">60 мин</option>
+        <option value="end">В конце трека</option>
+      </select>
+    </div>
   </div>
   <p style="margin:6px 12px 0;font-size:13px;color:rgba(235,235,245,0.48)">Эквалайзер работает через Web Audio API на локальных треках.</p>
   </div>
 </div>
 
-<div class="sub-sheet" id="lyricsSheet" role="dialog" aria-modal="true" aria-label="Текст">
+<div class="sub-sheet" id="lyricsSheet" role="dialog" aria-modal="true" aria-label="Текст песни">
   <div class="sub-sheet-blur" aria-hidden="true"></div>
-  <div class="sheet-grabber-pill" aria-hidden="true"></div>
   <div class="sub-sheet-head">
     <button type="button" class="ss-pill-btn accent-pill" id="lyrTimingBtn"><span>+ Тайминг</span></button>
     <button type="button" class="ss-pill-btn" id="lyrCloseBtn"><span>Готово</span></button>
   </div>
   <div class="sub-sheet-body">
-  <h2 class="sub-sheet-large-title">Текст</h2>
+  <h2 class="sub-sheet-large-title">Текст песни</h2>
   <div id="lyrBody"></div>
   </div>
 </div>
@@ -570,13 +554,13 @@
       <div data-lg-switch id="swAddSaveOffline" role="switch" aria-checked="true" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
     </div>
   </div>
-  <div class="add-music-caption">Если выключить, трек будет играть по сети (0 МБ). YouTube, Spotify и Apple Music не поддерживаются.</div>
+  <div class="add-music-caption">Файл не сохраняется на устройстве. Для воспроизведения потребуется интернет. Поддерживаются только прямые ссылки на аудиофайлы (MP3, M4A, WAV и др.), а не страницы YouTube, Spotify или Apple Music.</div>
+  <div class="add-music-progress" id="addMusicProgress" style="display:none"></div>
 </div>
 
 <div class="settings-backdrop" id="settingsBackdrop"></div>
 <div class="settings-sheet" id="settingsSheet" role="dialog" aria-modal="true" aria-label="Настройки">
   <div class="sub-sheet-blur" id="settingsBlurBar" aria-hidden="true"></div>
-  <div class="sheet-grabber-pill" aria-hidden="true"></div>
   <div class="settings-head">
     <h2>Настройки</h2>
     <button type="button" class="settings-close" id="settingsCloseBtn" aria-label="Закрыть">
@@ -666,7 +650,7 @@
       </div>
       <div data-lg-switch id="swCrossfade" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
     </div>
-    <div class="settings-row settings-row-select">
+    <div class="settings-row settings-row-select" id="sCrossfadeSecRow" style="display:none">
       <div class="settings-row-left">
         <span class="settings-ico" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
         <span>Длительность Crossfade</span>
@@ -687,14 +671,14 @@
       <span class="settings-select-val" id="sExtraTabVal" aria-hidden="true">Нет</span>
       <select class="settings-select" id="sExtraTabSelect" aria-label="4-я вкладка">
         <option value="none">Нет</option>
-        <option value="favorites">Любимое</option>
+        <option value="favorites">Избранное</option>
         <option value="playlists">Плейлисты</option>
       </select>
     </div>
   </div>
 
-  <!-- 3. Медиатека -->
-  <div class="settings-group-label">Медиатека</div>
+  <!-- 3. Медиатека и импорт -->
+  <div class="settings-group-label">Медиатека и импорт</div>
   <div class="settings-card">
     <div class="settings-row">
       <div class="settings-row-left">
@@ -703,17 +687,10 @@
       </div>
       <span class="row-val" id="sStorageVal">0 шт.</span>
     </div>
-    <button type="button" class="settings-row-action" id="sAddMusicBtn">
-      <div class="settings-row-left">
-        <span class="settings-ico" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-        <span>Добавить музыку</span>
-      </div>
-      <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
     <button type="button" class="settings-row-action" id="sFindDupBtn">
       <div class="settings-row-left">
         <span class="settings-ico" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg></span>
-        <span>Найти дубликаты</span>
+        <span>Поиск дубликатов</span>
       </div>
       <span class="row-val is-accent">Проверить</span>
     </button>
@@ -724,7 +701,7 @@
       </div>
       <div data-lg-switch id="swAutoCompress" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
     </div>
-    <div class="settings-row settings-row-select">
+    <div class="settings-row settings-row-select" id="sBitrateRow" style="display:none">
       <div class="settings-row-left">
         <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-6"/></svg></span>
         <span>Битрейт сжатия</span>
@@ -738,31 +715,43 @@
         <option value="256">256 кбит/с</option>
       </select>
     </div>
-
   </div>
 
-  <!-- 4. Данные и копия -->
-  <div class="settings-group-label">Данные и копия</div>
+  <!-- 4. Резервное копирование -->
+  <div class="settings-group-label">Резервное копирование</div>
   <div class="settings-card">
-    <button type="button" class="settings-row-action" id="sExportBackupBtn">
+    <button type="button" class="settings-row-action" id="sExportMetaBackupBtn">
       <div class="settings-row-left">
         <span class="settings-ico" style="color:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg></span>
-        <span>Экспорт копии</span>
+        <span>Копия медиатеки</span>
       </div>
-      <span class="row-val is-accent">.json</span>
+      <span class="row-val is-accent">Метаданные</span>
+    </button>
+    <button type="button" class="settings-row-action" id="sExportFullBackupBtn">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg></span>
+        <span>Полная резервная копия</span>
+      </div>
+      <span class="row-val is-accent">С аудио</span>
     </button>
     <button type="button" class="settings-row-action" id="sImportBackupBtn">
       <div class="settings-row-left">
         <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3M8 7l4-4 4 4M4 19h16"/></svg></span>
-        <span>Импорт копии</span>
+        <span>Восстановить из копии</span>
       </div>
       <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
     </button>
     <input type="file" id="sBackupFileInput" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="add-music-caption" style="margin:6px 14px 0">Копия медиатеки сохраняет плейлисты, избранное, историю прослушивания, настройки, теги, обложки и тексты песен. Полная копия дополнительно включает аудиофайлы и хранилище обложек IndexedDB.</div>
+
+  <!-- 5. Управление данными -->
+  <div class="settings-group-label">Управление данными</div>
+  <div class="settings-card">
     <button type="button" class="settings-row-btn" id="clearLocalTracksBtn" style="padding:14px 18px;min-height:52px;font-weight:500;">Очистить все треки и плейлисты</button>
   </div>
 
-  <!-- 5. О приложении и статистика -->
+  <!-- 6. О приложении -->
   <div class="settings-group-label">О приложении</div>
   <div class="settings-card">
     <div class="settings-row">
@@ -775,7 +764,7 @@
     <div class="settings-row">
       <div class="settings-row-left">
         <span class="settings-ico" style="color:#ff375f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg></span>
-        <span>Любимый артист</span>
+        <span>Любимый исполнитель</span>
       </div>
       <span class="row-val" id="sStatArtistVal">—</span>
     </div>
@@ -784,22 +773,15 @@
         <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg></span>
         <span>Версия</span>
       </div>
-      <span class="row-val">1.3 Liquid Glass</span>
+      <span class="row-val">1.6.1 Liquid Glass</span>
     </div>
-    <div class="settings-row">
-      <div class="settings-row-left">
-        <span class="settings-ico" style="color:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M12 19.5h.01"/></svg></span>
-        <span>Сеть</span>
-      </div>
-      <span class="row-val" id="sNetStatusVal">Онлайн</span>
-    </div>
-    <div class="settings-row">
+    <button type="button" class="settings-row-action" id="sDiagnosticsBtn">
       <div class="settings-row-left">
         <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 21 8 21 16 12 21 3 16 3 8"/></svg></span>
-        <span>Движок</span>
+        <span>Диагностика</span>
       </div>
-      <span class="row-val">WebGL2 HQ</span>
-    </div>
+      <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
   </div>
   </div>
 </div>
@@ -825,7 +807,7 @@
     <div class="pl-modal-sub" id="plPickerSub">Выбери треки для плейлиста</div>
     <div class="pl-picker-search-wrap" id="plPickerSearchWrap">
       <svg class="pl-picker-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.2 4.2"/></svg>
-      <input type="search" class="pl-picker-search" id="plPickerSearch" inputmode="search" enterkeyhint="search" placeholder="Артисты и песни" autocomplete="off">
+      <input type="search" class="pl-picker-search" id="plPickerSearch" inputmode="search" enterkeyhint="search" placeholder="Исполнители и песни" autocomplete="off">
     </div>
     <div class="pl-picker-list" id="plPickerList"></div>
     <div class="pl-modal-actions" style="grid-template-columns:1fr">
@@ -881,15 +863,19 @@
       <span class="lm-check">✓</span>
     </button>
     <button type="button" class="lg-pop-item" data-sort="date" role="menuitem">
-      <span>Дата добавления<span class="lm-sub" id="sortSubDate"></span></span>
+      <span><span id="sortLblDate">Дата добавления</span><span class="lm-sub" id="sortSubDate"></span></span>
       <span class="lm-check">✓</span>
     </button>
-    <button type="button" class="lg-pop-item" data-sort="artist" role="menuitem">
-      <span>Артист<span class="lm-sub" id="sortSubArtist"></span></span>
+    <button type="button" class="lg-pop-item" data-sort="artist" role="menuitem" id="sortRowArtist">
+      <span>Исполнитель<span class="lm-sub" id="sortSubArtist"></span></span>
       <span class="lm-check">✓</span>
     </button>
-    <button type="button" class="lg-pop-item" data-sort="year" role="menuitem">
+    <button type="button" class="lg-pop-item" data-sort="year" role="menuitem" id="sortRowYear">
       <span>Год<span class="lm-sub" id="sortSubYear"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
+    <button type="button" class="lg-pop-item" data-sort="count" role="menuitem" id="sortRowCount" style="display:none">
+      <span>Количество композиций<span class="lm-sub" id="sortSubCount"></span></span>
       <span class="lm-check">✓</span>
     </button>
     <div id="plOpenMoreActions" style="display:none">
@@ -908,11 +894,53 @@
   </div>
 </div>
 
-<!-- LibSub Context-Aware Add Popover (+) -->
-<div class="lg-pop-overlay" id="libAddOverlay" aria-hidden="true">
-  <div class="lg-pop-menu pop-add" id="libAddMenu" role="menu" aria-label="Добавить">
-    <div class="lg-pop-label" id="libAddLabel">Действия</div>
-    <div id="libAddItems"></div>
+<!-- Safe Clear Library Confirm Modal -->
+<div class="pl-modal-overlay" id="clearConfirmOverlay" aria-hidden="true">
+  <div class="pl-modal-card" id="clearConfirmCard" role="dialog" aria-modal="true" aria-labelledby="clearConfirmTitle">
+    <div class="pl-modal-title" id="clearConfirmTitle">Очистить медиатеку?</div>
+    <div class="pl-modal-sub" id="clearConfirmSub">Все данные будут удалены без возможности восстановления.</div>
+    <div class="modal-stat-box" id="clearConfirmStats"></div>
+    <div class="pl-modal-actions">
+      <button type="button" class="pl-modal-btn cancel" id="clearConfirmCancel"><span>Отмена</span></button>
+      <button type="button" class="pl-modal-btn danger" id="clearConfirmOk"><span>Очистить всё</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup Import Confirm Modal -->
+<div class="pl-modal-overlay" id="backupConfirmOverlay" aria-hidden="true">
+  <div class="pl-modal-card" id="backupConfirmCard" role="dialog" aria-modal="true" aria-labelledby="backupConfirmTitle">
+    <div class="pl-modal-title" id="backupConfirmTitle">Восстановить копию?</div>
+    <div class="pl-modal-sub" id="backupConfirmSub">Текущая медиатека будет заменена данными из файла.</div>
+    <div class="modal-stat-box" id="backupConfirmStats"></div>
+    <div class="pl-modal-actions">
+      <button type="button" class="pl-modal-btn cancel" id="backupConfirmCancel"><span>Отмена</span></button>
+      <button type="button" class="pl-modal-btn primary" id="backupConfirmOk"><span>Восстановить</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Duplicates Finder Modal -->
+<div class="pl-modal-overlay" id="dupModalOverlay" aria-hidden="true">
+  <div class="pl-modal-card" id="dupModalCard" role="dialog" aria-modal="true" aria-labelledby="dupModalTitle" style="max-width:380px">
+    <div class="pl-modal-title" id="dupModalTitle">Поиск дубликатов</div>
+    <div class="pl-modal-sub" id="dupModalSub">Точные (SHA-256, размер и длительность) и потенциальные (название + исполнитель)</div>
+    <div class="dup-list" id="dupList"></div>
+    <div class="pl-modal-actions" style="grid-template-columns:1fr">
+      <button type="button" class="pl-modal-btn primary" id="dupModalClose"><span>Готово</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Diagnostics Modal -->
+<div class="pl-modal-overlay" id="diagModalOverlay" aria-hidden="true">
+  <div class="pl-modal-card" id="diagModalCard" role="dialog" aria-modal="true" aria-labelledby="diagModalTitle" style="max-width:360px">
+    <div class="pl-modal-title" id="diagModalTitle">Диагностика</div>
+    <div class="pl-modal-sub">Техническая информация о приложении и хранилище</div>
+    <div class="modal-stat-box" id="diagStatsBox"></div>
+    <div class="pl-modal-actions" style="grid-template-columns:1fr">
+      <button type="button" class="pl-modal-btn primary" id="diagModalClose"><span>Закрыть</span></button>
+    </div>
   </div>
 </div>
 
@@ -936,7 +964,7 @@
   </div>
 </div>
 
-<script src="./glass-engine.js?v=1.5.1" defer></script>
+<script src="./glass-engine.js?v=1.6.1" defer></script>
 <div class="ctx-overlay" id="ctxOverlay" role="dialog" aria-modal="true" aria-label="Меню трека">
   <button type="button" class="ctx-close-orb" id="ctxCloseBtn" aria-label="Закрыть" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -958,8 +986,12 @@
         <span id="ctxFavLabel">В избранное</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.72 4.42 2.3 7.5 2.3c1.74 0 3.41.81 4.5 2.09A5.99 5.99 0 0116.5 2.3C19.58 2.3 22 4.72 22 7.8c0 3.78-3.4 6.86-8.55 11.49L12 20.6z"/></svg>
       </button>
+      <button type="button" class="ctx-item" id="ctxSimilar">
+        <span>Показать похожие</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 010 8.49M7.76 16.24a6 6 0 010-8.49"/></svg>
+      </button>
       <button type="button" class="ctx-item" id="ctxEdit">
-        <span>Редактировать</span>
+        <span>Редактировать трек</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
       </button>
       <button type="button" class="ctx-item" id="ctxShare">
@@ -974,7 +1006,7 @@
   </div>
 </div>
 
-<script src="./app.js?v=1.5.1" defer></script>
+<script src="./app.js?v=1.6.1" defer></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   (function () {
