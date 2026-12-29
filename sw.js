@@ -1,5 +1,5 @@
-/* MUSICA v20.0 Service Worker (instant stale-while-revalidate app shell + offline cache) */
-const CACHE_NAME = 'musica-v20.0-shell-v2';
+/* MUSICA v1.5 Service Worker (network-first app shell + cache-first static assets) */
+const CACHE_NAME = 'musica-v1.5.1-shell';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -62,27 +62,18 @@ function fallbackIndex() {
   return caches.match('./index.html').then((cached) => cached || Response.error());
 }
 
-function staleWhileRevalidate(req, event) {
-  const cachePromise = caches.open(CACHE_NAME);
-  const networkPromise = fetch(req, { cache: 'no-cache' })
+function networkFirst(req) {
+  return fetch(req, { cache: 'no-cache' })
     .then((resp) => {
       if (resp && resp.ok) {
         const copy = resp.clone();
-        cachePromise.then((cache) => cache.put(req, copy));
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
       }
       return resp;
     })
-    .catch(() => null);
-
-  return cachePromise.then((cache) =>
-    cache.match(req).then((cached) => {
-      if (cached) {
-        event.waitUntil(networkPromise);
-        return cached;
-      }
-      return networkPromise.then((resp) => resp || fallbackIndex());
-    })
-  );
+    .catch(() =>
+      caches.match(req, { ignoreSearch: true }).then((cached) => cached || fallbackIndex())
+    );
 }
 
 self.addEventListener('fetch', (event) => {
@@ -94,8 +85,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/sw.js')) return;
 
   if (isAppShellRequest(req, url)) {
-    // Serve instantly from cache and refresh in background so PWA opens in <100ms
-    event.respondWith(staleWhileRevalidate(req, event));
+    event.respondWith(networkFirst(req));
     return;
   }
 
