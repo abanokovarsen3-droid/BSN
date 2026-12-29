@@ -6753,11 +6753,7 @@ body.settings-open #navHeader .m-pill-static {
 [data-lg-layer] {
   pointer-events: none !important;
 }
-#navHeader .m-pill-static .lg-group-btn:active,
-#morphLeftBack:active,
-#morphRightMore:active {
-  filter: brightness(1.18);
-}
+/* native WebGL2 interactive glow only (no stacked CSS brightness) */
 
 
 /* === v20.0 SHEET FIX: Pure WebGL2 glass visual + static CSS positioning/visibility === */
@@ -6834,13 +6830,7 @@ body.settings-open #navHeader .m-pill-static {
   z-index: 4 !important;
   pointer-events: none !important;
 }
-.sub-sheet-head .ss-pill-btn:active,
-#addMusicDoneBtn:active,
-.add-music-done:active,
-#settingsCloseBtn:active,
-.settings-close:active {
-  filter: brightness(1.18) !important;
-}
+/* native WebGL2 interactive glow only (no stacked CSS brightness) */
 
 /* Smooth native momentum scrolling in inner sheet bodies (NO transform override on .add-music-sheet!) */
 .sub-sheet-body,

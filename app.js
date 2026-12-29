@@ -723,7 +723,7 @@
     var isHdr = !!(el.id && _headerOrbIds[el.id]);
     var isSheetBtn = !!(el.matches && el.matches('.sub-sheet-head .ss-pill-btn, .add-music-done, .settings-close, #taCloseBtn, #qCloseBtn, #edCancelBtn, #edSaveBtn, #eqCloseBtn, #lyrTimingBtn, #lyrCloseBtn, #addMusicDoneBtn, #settingsCloseBtn'));
     var _mat = (isHdr || isSheetBtn) ? 'headerOrb' : 'headerFrost';
-    var _isInteractive = !isHdr && !isSheetBtn && el.id !== 'lgSearchPill';
+    var _isInteractive = el.id !== 'lgSearchPill';
     var g = api.glass(el, {
       radius: 'capsule',
       material: _mat,
@@ -1567,7 +1567,7 @@
       for (var i = 0; i < glassHandles.length; i++) {
         var it = glassHandles[i];
         if (it && it.handle && (it.el === btn || (btn.id && it.handle.host === btn))) {
-          try { if (typeof it.handle.update === 'function') it.handle.update({ appearance: currentTheme(), interactive: false }); } catch (e) {}
+          try { if (typeof it.handle.update === 'function') it.handle.update({ radius: 'capsule', material: 'headerOrb', appearance: currentTheme(), interactive: true }); } catch (e) {}
         }
       }
     });
