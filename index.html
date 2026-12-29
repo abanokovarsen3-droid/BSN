@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v16.52 — Liquid Glass</title>
+<title>MUSICA v20.0 — Liquid Glass</title>
 
 <script>
 (function () {
@@ -59,49 +59,43 @@
 
   <div class="nav-right">
     <!-- Single persistent glass capsule that liquid-morphs across Home / Library / libSub / Search -->
-    <div class="m-pill" id="morphRightMain">
-      <!-- home: Настройки -->
-      <div class="m-slot" data-m="home">
-        <button type="button" class="lg-group-btn" id="btnHomeSettings" aria-label="Настройки" style="width:48px;height:48px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3.2"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </button>
-      </div>
+    <div class="m-pill m-pill-static m-pill-48" id="hdrHomePill" data-hdr-for="home">
+      <button type="button" class="lg-group-btn" id="btnHomeSettings" aria-label="Настройки" style="width:48px;height:48px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
 
-      <!-- library: Перемешать + Добавить -->
-      <div class="m-slot m-slot-pair" data-m="library">
-        <button type="button" class="lg-group-btn" id="shuffleAllBtn" aria-label="Перемешать всё">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-        </button>
-        <span class="lg-sep" aria-hidden="true"></span>
-        <button type="button" class="lg-group-btn" id="openAddFromLib" aria-label="Добавить музыку">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </div>
+    <div class="m-pill m-pill-static m-pill-96 m-slot-pair" id="hdrLibPill" data-hdr-for="library">
+      <button type="button" class="lg-group-btn" id="shuffleAllBtn" aria-label="Перемешать всё">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+      </button>
+      <span class="lg-sep" aria-hidden="true"></span>
+      <button type="button" class="lg-group-btn" id="openAddFromLib" aria-label="Добавить музыку">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
 
-      <!-- libSub: Создать + Фильтр (или единая капсула Фильтр | Ещё как в Apple Music) -->
-      <div class="m-slot m-slot-pair" data-m="libSub">
-        <button type="button" class="lg-group-btn" id="libSubAction" aria-label="Создать">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        <span class="lg-sep lg-sep-add" aria-hidden="true"></span>
-        <button type="button" class="lg-group-btn" id="libSubFilterBtn" aria-label="Фильтр">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
-        </button>
-        <span class="lg-sep lg-sep-more" aria-hidden="true" style="display:none"></span>
-        <button type="button" class="lg-group-btn" id="libSubMoreInline" aria-label="Ещё" style="display:none">
-          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
-        </button>
-      </div>
+    <div class="m-pill m-pill-static m-pill-96 m-slot-pair" id="hdrLibSubPill" data-hdr-for="libSub">
+      <button type="button" class="lg-group-btn" id="libSubAction" aria-label="Создать">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <span class="lg-sep lg-sep-add" aria-hidden="true"></span>
+      <button type="button" class="lg-group-btn" id="libSubFilterBtn" aria-label="Фильтр">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+      </button>
+      <span class="lg-sep lg-sep-more" aria-hidden="true" style="display:none"></span>
+      <button type="button" class="lg-group-btn" id="libSubMoreInline" aria-label="Ещё" style="display:none">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.5" cy="12" r="1.75"/></svg>
+      </button>
+    </div>
 
-      <!-- search: Добавить -->
-      <div class="m-slot" data-m="search">
-        <button type="button" class="lg-group-btn" id="btnSearchAdd" aria-label="Добавить музыку" style="width:48px;height:48px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-      </div>
+    <div class="m-pill m-pill-static m-pill-48" id="hdrSearchPill" data-hdr-for="search">
+      <button type="button" class="lg-group-btn" id="btnSearchAdd" aria-label="Добавить музыку" style="width:48px;height:48px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
     </div>
 
     <!-- Secondary More orb (morphs in on libSub) -->
@@ -255,7 +249,7 @@
 </main>
 
 
-<!-- Fullscreen MUSICA v16.52 Player Sheet -->
+<!-- Fullscreen MUSICA v20.0 Player Sheet -->
 <div class="player-backdrop" id="playerBackdrop" data-lg-ignore></div>
 <div class="player-sheet has-tint" id="playerSheet" data-lg-ignore role="dialog" aria-modal="true" aria-label="Плеер">
   <img class="ps-bg-art" id="psBgArt" alt="" />
@@ -810,7 +804,7 @@
         <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg></span>
         <span>Версия</span>
       </div>
-      <span class="row-val">16.52 Liquid Glass</span>
+      <span class="row-val">20.0 Liquid Glass</span>
     </div>
     <div class="settings-row">
       <div class="settings-row-left">
