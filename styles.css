@@ -91,9 +91,9 @@ html[data-lg-sys-dense] .lg-orb,html[data-lg-sys-dense] .lg-group,html[data-lg-s
 html[data-theme="light"][data-lg-sys-dense] .lg-orb,html[data-theme="light"][data-lg-sys-dense] .lg-group,html[data-theme="light"][data-lg-sys-dense] .pill-btn{background:rgba(242, 242, 247, 0.90)!important}
 html.lg-gesture-locked,html.lg-gesture-locked body{overflow:hidden!important;overscroll-behavior:none!important}
 [data-lg-switch],[data-lg-segmented="glass"],#tabBar,.pill-btn,.lg-orb,.lg-group{touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.ios-edge-blur{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top, 10px) + 78px);pointer-events:none;z-index:35;opacity:0;-webkit-backdrop-filter:blur(16px) saturate(1.25) brightness(1.03);backdrop-filter:blur(16px) saturate(1.25) brightness(1.03);background:rgba(14, 14, 18, 0.60);border-bottom:0.5px solid rgba(255, 255, 255, 0.12);will-change:opacity;transition:opacity var(--uiui-edge-transition, 200ms ease), background-color var(--uiui-edge-transition, 200ms ease)}
+.ios-edge-blur{position:fixed;top:0;left:0;right:0;height:calc(max(12px, env(safe-area-inset-top, 12px)) + 58px);pointer-events:none;z-index:35;opacity:0;-webkit-backdrop-filter:blur(16px) saturate(1.25) brightness(1.03);backdrop-filter:blur(16px) saturate(1.25) brightness(1.03);background:rgba(14, 14, 18, 0.60);border-bottom:0.5px solid rgba(255, 255, 255, 0.12);will-change:opacity;transition:opacity var(--uiui-edge-transition, 200ms ease), background-color var(--uiui-edge-transition, 200ms ease)}
 html[data-theme="light"] .ios-edge-blur{background:rgba(242, 242, 247, 0.50);border-bottom-color:rgba(0, 0, 0, 0.09)}
-.header-row.is-sticky{position:fixed;top:0;left:0;right:0;max-width:440px;margin:0 auto;height:calc(env(safe-area-inset-top, 10px) + 64px);padding:calc(env(safe-area-inset-top, 10px) + 10px) 16px 0;display:flex;align-items:center;justify-content:space-between;z-index:40;pointer-events:none}
+.header-row.is-sticky{position:fixed;top:0;left:0;right:0;max-width:440px;margin:0 auto;height:calc(max(12px, env(safe-area-inset-top, 12px)) + 58px);padding:calc(env(safe-area-inset-top, 10px) + 10px) 16px 0;display:flex;align-items:center;justify-content:space-between;z-index:40;pointer-events:none}
 .header-row.is-sticky .toolbar-right{pointer-events:auto;width:100%;display:flex;align-items:center;justify-content:flex-end;padding-left:68px;gap:8px}
 #navHeader .lg-orb,#navHeader .lg-group{height:44px;transition:width 320ms cubic-bezier(0.22, 1.12, 0.36, 1), transform 180ms cubic-bezier(0.22, 1.35, 0.36, 1)}
 #navHeader .lg-orb:active,#navHeader .lg-group:active{transform:scale(0.93)}
@@ -399,7 +399,7 @@ html[data-theme="light"] .home-n-more{color:rgba(60,60,67,0.5)}
 body.player-open .collapsed-dock,body.settings-open .collapsed-dock{pointer-events:none}
 :root{--m-accent:var(--accent)}
 html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--fg)}
-#navHeader{position:fixed;top:0;left:0;right:0;z-index:40;max-width:440px;height:calc(max(12px, env(safe-area-inset-top)) + 56px);margin:0 auto;padding:0;pointer-events:none}
+#navHeader{position:fixed;top:0;left:0;right:0;z-index:40;max-width:440px;height:calc(max(12px, env(safe-area-inset-top, 12px)) + 58px);margin:0 auto;padding:0;pointer-events:none}
 #navHeader .nav-left,#navHeader .nav-right{position:static;display:contents}
 #navHeader .nav-compact-title{position:absolute;left:50%;top:calc(max(12px, env(safe-area-inset-top)) + 22px);transform:translate(-50%, -44%);transition:opacity 0.18s ease, transform 0.18s ease;font-size:17px;font-weight:700;color:var(--fg);white-space:nowrap}
 #navHeader.is-scrolled .nav-compact-title{opacity:1;transform:translate(-50%, -50%)}
@@ -898,10 +898,10 @@ html[data-theme="light"] .ss-pill-btn.lyr-action-btn{background:rgba(0, 0, 0, 0.
 @media (min-width: 768px){body{display:flex;flex-direction:column;align-items:center}
 main.app-shell{width:100%;max-width:440px;margin-left:auto;margin-right:auto}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}
-#navHeader,.app-shell,.tabbar-dock,.miniplayer-dock{transition:opacity 180ms cubic-bezier(0.22, 1, 0.36, 1)}
+#navHeader,.app-shell,.tabbar-dock,.miniplayer-dock{transition:opacity 120ms cubic-bezier(0.22, 1, 0.36, 1)}
 html.is-booting #navHeader,html.is-booting .app-shell,html.is-booting .tabbar-dock,html.is-booting .miniplayer-dock{opacity:0!important;pointer-events:none!important}
 html.is-booting .view.active{animation:none!important}
-#navHeader,.app-shell{transition:opacity 100ms ease-out}
+#navHeader,.app-shell{transition:opacity 120ms cubic-bezier(0.22, 1, 0.36, 1)}
 .settings-row-action,.settings-row-select{transition:background-color 110ms ease;-webkit-tap-highlight-color:transparent;cursor:pointer}
 .settings-row-action:active,.settings-row-select:active{background:rgba(255, 255, 255, 0.10)!important}
 html[data-theme="light"] .settings-row-action:active,html[data-theme="light"] .settings-row-select:active{background:rgba(0, 0, 0, 0.065)!important}
@@ -1530,3 +1530,9 @@ html[data-theme="light"] .pl-ctx-overlay{display:flex;align-items:center;justify
 [data-theme="light"] .dup-row-meta {
   color: rgba(60,60,67,0.68);
 }
+
+/* Hide scrollbars everywhere (keep touch/wheel scrolling active) */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;background:transparent!important}
+html,body,*{scrollbar-color:transparent transparent!important}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,*::-webkit-scrollbar-thumb,html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,*::-webkit-scrollbar-track,html::-webkit-scrollbar-corner,body::-webkit-scrollbar-corner,*::-webkit-scrollbar-corner{display:none!important;background:transparent!important;width:0!important;height:0!important;border:0!important}

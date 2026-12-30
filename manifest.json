@@ -1,7 +1,7 @@
 {
   "name": "MUSICA",
   "short_name": "MUSICA",
-  "description": "MUSICA 1.6.1 — Liquid Glass Offline Music Player",
+  "description": "MUSICA 1.7 — Liquid Glass Offline Music Player",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#000000",

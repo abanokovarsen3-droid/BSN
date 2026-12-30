@@ -1108,10 +1108,15 @@
       }
     }
     var names = { home: 'Главная', library: 'Медиатека', search: 'Поиск' };
-    navHeader.classList.remove('is-scrolled');
+    var restoreY = tabScrollPos[tabKey] || 0;
+    window._lastIsScr = undefined;
+    window._lastEdgeP = undefined;
+    window._lastTitleShift = undefined;
+    _headerHasBlurState = restoreY > 18;
+    navHeader.classList.toggle('is-scrolled', restoreY > 26);
+    navHeader.classList.toggle('has-edge-blur', _headerHasBlurState);
     syncHeader(tabKey, names[tabKey] || 'Главная');
     if (tabKey === 'search') { ensureSearchGlass(); }
-    var restoreY = tabScrollPos[tabKey] || 0;
     requestAnimationFrame(function () {
       if (Math.abs((window.scrollY || 0) - restoreY) > 1) window.scrollTo({ top: restoreY, behavior: 'instant' });
       if (typeof updateEdgeBlur === "function") updateEdgeBlur();
@@ -1225,13 +1230,13 @@
     }
     var hasBlur = _headerHasBlurState ? (y > 4) : (y > 18);
     var isScr = y > 26;
-    if (navHeader && hasBlur !== _headerHasBlurState) {
-      navHeader.classList.toggle('has-edge-blur', hasBlur);
+    if (navHeader && navHeader.classList.contains('has-edge-blur') !== !!hasBlur) {
+      navHeader.classList.toggle('has-edge-blur', !!hasBlur);
       _headerHasBlurState = !!hasBlur;
     }
-    if (navHeader && isScr !== window._lastIsScr) {
-      navHeader.classList.toggle('is-scrolled', isScr);
-      window._lastIsScr = isScr;
+    if (navHeader && navHeader.classList.contains('is-scrolled') !== !!isScr) {
+      navHeader.classList.toggle('is-scrolled', !!isScr);
+      window._lastIsScr = !!isScr;
     }
     if (navLargeTitle) {
       var shift = y <= 0 ? 0 : Math.min(y, 44);
@@ -5412,7 +5417,7 @@
       });
     });
 
-    // Enhanced Duplicates Finder (v1.6.1: Exact vs Potential matching)
+    // Enhanced Duplicates Finder (v1.7: Exact vs Potential matching)
     function _findDuplicateGroups(tracks) {
       var exactGroups = [], potentialGroups = [], assigned = new Set();
       var arr = Array.isArray(tracks) ? tracks : [];
@@ -5622,7 +5627,7 @@
       } catch (_) {}
       var swTxt = ('serviceWorker' in navigator && navigator.serviceWorker.controller) ? 'Активен' : 'Неактивен';
       box.innerHTML =
-        '<div class="modal-stat-row"><span>Версия приложения</span><span>1.6.1 Liquid Glass</span></div>' +
+        '<div class="modal-stat-row"><span>Версия приложения</span><span>1.7 Liquid Glass</span></div>' +
         '<div class="modal-stat-row"><span>Графический движок</span><span>WebGL2 HQ</span></div>' +
         '<div class="modal-stat-row"><span>Состояние подключения</span><span>' + (navigator.onLine ? 'Онлайн' : 'Офлайн') + '</span></div>' +
         '<div class="modal-stat-row"><span>Service Worker</span><span>' + swTxt + '</span></div>' +
@@ -5749,7 +5754,7 @@
     async function _buildBackupPayload(includeAudio) {
       var coverRecords = await idbGetAllRecordsStrict('covers');
       var payload = {
-        app: 'MUSICA', version: '1.6.1', type: includeAudio ? 'full' : 'metadata', exportedAt: new Date().toISOString(),
+        app: 'MUSICA', version: '1.7', type: includeAudio ? 'full' : 'metadata', exportedAt: new Date().toISOString(),
         state: { tracks: state.tracks, playlists: state.playlists, customCategories: Array.isArray(state.customCategories) ? state.customCategories : [] },
         settings: _collectBackupSettings(), covers: []
       };
@@ -5819,7 +5824,7 @@
     document.getElementById('sExportMetaBackupBtn').addEventListener('click', async function () {
       try {
         var payload = await _buildBackupPayload(false);
-        _downloadJson(payload, 'musica_v1.6.1_backup.json');
+        _downloadJson(payload, 'musica_v1.7_backup.json');
         toast('Копия медиатеки сохранена');
       } catch (err) {
         toast('Ошибка экспорта: ' + (err && err.message ? err.message : 'не удалось прочитать данные'));
@@ -5828,7 +5833,7 @@
     document.getElementById('sExportFullBackupBtn').addEventListener('click', async function () {
       try {
         var payload = await _buildBackupPayload(true);
-        _downloadJson(payload, 'musica_v1.6.1_full_backup.json');
+        _downloadJson(payload, 'musica_v1.7_full_backup.json');
         toast('Полная резервная копия сохранена');
       } catch (err) {
         toast('Полная копия не создана: ' + (err && err.message ? err.message : 'ошибка чтения данных'));
@@ -6610,7 +6615,12 @@
   // Reveal UI smoothly on the first painted frame, then hydrate IDB covers after paint.
   requestAnimationFrame(function () {
     document.documentElement.classList.remove('is-booting');
-    setTimeout(hydrateFromIDB, 0);
+    // Let the 120ms reveal fade finish cleanly before touching IndexedDB
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(function () { hydrateFromIDB(); }, { timeout: 220 });
+    } else {
+      setTimeout(hydrateFromIDB, 140);
+    }
     try { if (engine && engine.invalidate) engine.invalidate(); } catch (e) {}
     try { if (engine && engine.wake) engine.wake(); } catch (e) {}
     try {
@@ -6650,9 +6660,9 @@
     try { relayoutSettingsSeg(); } catch (e) {}
   };
   if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(runIdleWarm, { timeout: 300 });
+    window.requestIdleCallback(runIdleWarm, { timeout: 320 });
   } else {
-    setTimeout(runIdleWarm, 80);
+    setTimeout(runIdleWarm, 180);
   }
 
   /* === MUSICA v16.19: UiUi Runtime Interaction Pack === */

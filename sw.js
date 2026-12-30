@@ -1,5 +1,5 @@
-/* MUSICA v1.6.1 Service Worker (network-first app shell + cache-first static assets) */
-const CACHE_NAME = 'musica-v1.6.1-shell-final';
+/* MUSICA v1.7 Service Worker (network-first app shell + cache-first static assets) */
+const CACHE_NAME = 'musica-v1.7-shell-final';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',

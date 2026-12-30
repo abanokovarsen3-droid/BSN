@@ -1,3 +1,14 @@
+# MUSICA v1.7 — Release & Optimization Notes
+
+## Что нового в v1.7
+- Выровнена высота верхнего блюра и шапок на всех экранах до единого стандарта **70px** (`calc(max(12px, env(safe-area-inset-top, 12px)) + 58px)` для `.ios-edge-blur`, `#navHeader` и `.header-row.is-sticky`, вровень с `.sub-sheet-blur` и `#settingsSheet .settings-head`).
+- Исправлен рассинхрон компактного заголовка (`is-scrolled`) при переключении вкладок: `switchTab()` теперь сбрасывает `window._lastIsScr`, `window._lastEdgeP` и `window._lastTitleShift`, а `updateEdgeBlur()` сверяется с реальным состоянием DOM.
+- Полностью скрыты CSS-скроллбары во всём приложении (`scrollbar-width: none`, `scrollbar-color: transparent transparent`, `::-webkit-scrollbar` и псевдоэлементы `-thumb` / `-track` / `-corner`) при сохранении плавной прокрутки.
+- Ускорен и сглажен старт приложения без изменения `glass-engine.js`: выровнен единый fade-in `120ms cubic-bezier(0.22, 1, 0.36, 1)` для всех базовых слоёв, `hydrateFromIDB()` и `runIdleWarm()` перенесены за пределы анимации появления, страховочный таймаут `is-booting` сокращён до `350ms`.
+- Версия обновлена до `1.7` в `index.html`, `manifest.json`, `sw.js`, `app.js`, `README.md` и `OPTIMIZATION_NOTES.md`.
+
+---
+
 # MUSICA v1.6.1 — Release & Optimization Notes
 
 ## Ключевые исправления v1.6.1
