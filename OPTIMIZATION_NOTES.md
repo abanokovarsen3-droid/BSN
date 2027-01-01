@@ -1,3 +1,23 @@
+# MUSICA v1.8.1 — Startup & Optimization Notes
+
+## Ускорение запуска (без изменения `glass-engine.js` и стилей стекла)
+- **Service Worker (`sw.js`)**: `app.js`, `styles.css`, `glass-engine.js`, `cloud-sync.js` и `manifest.json` переведены с блокирующего `network-first (no-cache)` на **stale-while-revalidate** — повторный запуск отдаёт ~640 КБ ресурсов мгновенно из кэша и обновляет их в фоне.
+- **Приоритеты предзагрузки (`index.html`)**: добавлен `fetchpriority="high"` для `glass-engine.js` и `app.js`, добавлен preload для `cloud-sync.js`, страховочный таймаут `is-booting` снижен с `350ms` до `260ms`, обновлён `<title>` до `1.8.1`.
+- **Отложенная инициализация облака (`cloud-sync.js`)**: вставка блока настроек, вызовы `navigator.storage.persist()` / `estimate()` и автосинхронизация вынесены за пределы критического кадра первого запуска через `requestIdleCallback`.
+- **`glass-engine.js`**: не изменялся (байт-в-байт оригинал из v1.7).
+
+---
+
+# MUSICA v1.8 — Release Notes
+
+## Что нового в v1.8
+- Добавлен модуль `cloud-sync.js`: синхронизация с **Яндекс Диском** (REST API `cloud-api.yandex.net`) — автовыгрузка новых треков, бэкап `library.json` (метаданные и плейлисты) и автоматическое восстановление удалённых из приложения треков.
+- Добавлена защита локального хранилища: запрос `navigator.storage.persist()` и индикатор занятого места / квоты (`navigator.storage.estimate()`) в настройках.
+- Добавлен поиск открытых полных треков через **Internet Archive (`archive.org`)** и загрузка аудио по прямой HTTPS-ссылке с автоматической постановкой в очередь выгрузки на Яндекс Диск.
+- Версия обновлена до `1.8` в `index.html`, `manifest.json`, `sw.js`, `README.md` и `OPTIMIZATION_NOTES.md`.
+
+---
+
 # MUSICA v1.7 — Release & Optimization Notes
 
 ## Что нового в v1.7
