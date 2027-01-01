@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v1.8.14 — Liquid Glass</title>
+<title>MUSICA v1.8.18 — Liquid Glass</title>
 
 <script>
 (function () {
@@ -33,10 +33,10 @@
   } catch (e) {}
 })();
 </script>
-<link rel="preload" as="style" href="./styles.css?v=1.8.14" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css?v=1.8.14">
-<link rel="preload" as="script" href="./glass-engine.js?v=1.8.14" fetchpriority="high">
-<link rel="preload" as="script" href="./app.js?v=1.8.14" fetchpriority="high">
+<link rel="preload" as="style" href="./styles.css?v=1.8.18" fetchpriority="high">
+<link rel="stylesheet" href="./styles.css?v=1.8.18">
+<link rel="preload" as="script" href="./glass-engine.js?v=1.8.18" fetchpriority="high">
+<link rel="preload" as="script" href="./app.js?v=1.8.18" fetchpriority="high">
 </head>
 <body>
 
@@ -214,11 +214,12 @@
 <!-- Fullscreen MUSICA v1.7 Player Sheet -->
 <div class="player-backdrop" id="playerBackdrop" data-lg-ignore></div>
 <div class="player-sheet has-tint" id="playerSheet" data-lg-ignore role="dialog" aria-modal="true" aria-label="Плеер">
-  <img class="ps-bg-art" id="psBgArt" alt="" />
+  <img class="ps-bg-art" id="psBgArt" alt="" decoding="async" />
   <div class="ps-bg-scrim" aria-hidden="true"></div>
   <div class="ps-grabber-wrap" id="psGrabber"><div class="ps-grabber"></div></div>
 
   <div class="ps-art-stage" id="psArtStage">
+    <img class="ps-classic-art" id="psClassicArt" alt="" decoding="async" />
     <svg class="ps-note-placeholder" id="psNotePlaceholder" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3v11.5a3.5 3.5 0 11-2-3.16V6.8l-8 1.6v8.1a3.5 3.5 0 11-2-3.16V6.2c0-.72.5-1.35 1.2-1.5l9.5-1.9A1.2 1.2 0 0119 3z"/></svg>
     
   </div>
@@ -359,10 +360,24 @@
   <div class="edit-cover-preview" id="edCoverPreview">
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3v11.5a3.5 3.5 0 11-2-3.16V6.8l-8 1.6v8.1a3.5 3.5 0 11-2-3.16V6.2c0-.72.5-1.35 1.2-1.5l9.5-1.9A1.2 1.2 0 0119 3z"/></svg>
   </div>
+  <div class="ed-focus-wrap" id="edFocusWrap" style="display:none">
+    <div class="ed-focus-hint">Потяни по обложке для центровки</div>
+    <div class="ed-focus-presets" id="edFocusPresets">
+      <button type="button" class="ed-focus-chip" data-pos="15% 50%">Лево</button>
+      <button type="button" class="ed-focus-chip" data-pos="50% 15%">Верх</button>
+      <button type="button" class="ed-focus-chip" data-pos="50% 50%">Центр</button>
+      <button type="button" class="ed-focus-chip" data-pos="50% 85%">Низ</button>
+      <button type="button" class="ed-focus-chip" data-pos="85% 50%">Право</button>
+    </div>
+  </div>
   <div class="ss-card">
     <button type="button" class="ss-row" id="edPickCoverBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
       <span class="ss-row-text">Выбрать обложку</span>
+    </button>
+    <button type="button" class="ss-row" id="edPasteCoverBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+      <span class="ss-row-text">Вставить из буфера</span>
     </button>
     <button type="button" class="ss-row danger" id="edRemoveCoverBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
@@ -639,6 +654,13 @@
         <span>Сброс скорости на новом треке</span>
       </div>
       <div data-lg-switch id="swResetSpeed" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-row-left">
+        <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.5"/><path d="M20 15l-4.5-4.5L6 20"/></svg></span>
+        <span>Классическая обложка</span>
+      </div>
+      <div data-lg-switch id="swClassicCover" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
     </div>
     <div class="settings-row">
       <div class="settings-row-left">
@@ -942,7 +964,7 @@
   </div>
 </div>
 
-<script src="./glass-engine.js?v=1.8.14" defer></script>
+<script src="./glass-engine.js?v=1.8.18" defer></script>
 <div class="ctx-overlay" id="ctxOverlay" role="dialog" aria-modal="true" aria-label="Меню трека">
   <button type="button" class="ctx-close-orb" id="ctxCloseBtn" aria-label="Закрыть" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -984,7 +1006,7 @@
   </div>
 </div>
 
-<script src="./app.js?v=1.8.14" defer></script>
+<script src="./app.js?v=1.8.18" defer></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   (function () {
@@ -1065,7 +1087,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (loaded) return;
     loaded = true;
     var s = document.createElement('script');
-    s.src = './cloud-sync.js?v=1.8.14';
+    s.src = './cloud-sync.js?v=1.8.18';
     s.defer = true;
     document.body.appendChild(s);
   }
