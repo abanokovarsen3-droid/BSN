@@ -1,12 +1,11 @@
-/* MUSICA v1.8.1 Service Worker (network-first HTML + stale-while-revalidate JS/CSS + cache-first icons) */
-const CACHE_NAME = 'musica-v1.8.1-shell';
+/* MUSICA v1.7 Service Worker (network-first app shell + cache-first static assets) */
+const CACHE_NAME = 'musica-v1.7-shell-final';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './glass-engine.js',
   './app.js',
-  './cloud-sync.js',
   './manifest.json'
 ];
 const STATIC_ASSETS = [
@@ -46,17 +45,15 @@ self.addEventListener('message', (event) => {
   }
 });
 
-function isNavigationRequest(req, url) {
-  return req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
-}
-
-function isSwrShellAsset(url) {
+function isAppShellRequest(req, url) {
+  if (req.mode === 'navigate') return true;
   const path = url.pathname;
   return (
+    path.endsWith('/') ||
+    path.endsWith('/index.html') ||
     path.endsWith('/app.js') ||
     path.endsWith('/styles.css') ||
     path.endsWith('/glass-engine.js') ||
-    path.endsWith('/cloud-sync.js') ||
     path.endsWith('/manifest.json')
   );
 }
@@ -65,39 +62,25 @@ function fallbackIndex() {
   return caches.match('./index.html').then((cached) => cached || Response.error());
 }
 
-function putNormalized(cache, req, url, resp) {
-  cache.put(req, resp.clone()).catch(() => null);
-  if (url.search) {
-    cache.put(url.origin + url.pathname, resp.clone()).catch(() => null);
-  }
-}
-
 function networkFirst(req) {
   return fetch(req, { cache: 'no-cache' })
     .then((resp) => {
       if (resp && resp.ok) {
-        const url = new URL(req.url);
         const copy = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => putNormalized(cache, req, url, copy)).catch(() => null);
+        const url = new URL(req.url);
+        // Normalize versioned shell asset keys so offline fallback stays consistent
+        caches.open(CACHE_NAME).then((cache) => {
+          cache.put(req, copy.clone());
+          if (url.search && isAppShellRequest(req, url)) {
+            cache.put(url.origin + url.pathname, copy);
+          }
+        }).catch(() => null);
       }
       return resp;
     })
-    .catch(() => caches.match(req, { ignoreSearch: true }).then((cached) => cached || fallbackIndex()));
-}
-
-function staleWhileRevalidate(req) {
-  const url = new URL(req.url);
-  return caches.open(CACHE_NAME).then((cache) =>
-    cache.match(req, { ignoreSearch: true }).then((cached) => {
-      const fetchPromise = fetch(req, { cache: 'no-cache' })
-        .then((resp) => {
-          if (resp && resp.ok) putNormalized(cache, req, url, resp);
-          return resp;
-        })
-        .catch(() => cached || Response.error());
-      return cached || fetchPromise;
-    })
-  );
+    .catch(() =>
+      caches.match(req, { ignoreSearch: true }).then((cached) => cached || fallbackIndex())
+    );
 }
 
 self.addEventListener('fetch', (event) => {
@@ -105,18 +88,15 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Never cache sw.js itself
   if (url.pathname.endsWith('/sw.js')) return;
 
-  if (isNavigationRequest(req, url)) {
+  if (isAppShellRequest(req, url)) {
     event.respondWith(networkFirst(req));
     return;
   }
 
-  if (isSwrShellAsset(url)) {
-    event.respondWith(staleWhileRevalidate(req));
-    return;
-  }
-
+  // Cache-First for icons / static media
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
