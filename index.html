@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v1.8.11 — Liquid Glass</title>
+<title>MUSICA v1.8.12 — Liquid Glass</title>
 
 <script>
 (function () {
@@ -33,10 +33,10 @@
   } catch (e) {}
 })();
 </script>
-<link rel="preload" as="style" href="./styles.css?v=1.8.11" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css?v=1.8.11">
-<link rel="preload" as="script" href="./glass-engine.js?v=1.8.11" fetchpriority="high">
-<link rel="preload" as="script" href="./app.js?v=1.8.11" fetchpriority="high">
+<link rel="preload" as="style" href="./styles.css?v=1.8.12" fetchpriority="high">
+<link rel="stylesheet" href="./styles.css?v=1.8.12">
+<link rel="preload" as="script" href="./glass-engine.js?v=1.8.12" fetchpriority="high">
+<link rel="preload" as="script" href="./app.js?v=1.8.12" fetchpriority="high">
 </head>
 <body>
 
@@ -961,7 +961,7 @@
   </div>
 </div>
 
-<script src="./glass-engine.js?v=1.8.11" defer></script>
+<script src="./glass-engine.js?v=1.8.12" defer></script>
 <div class="ctx-overlay" id="ctxOverlay" role="dialog" aria-modal="true" aria-label="Меню трека">
   <button type="button" class="ctx-close-orb" id="ctxCloseBtn" aria-label="Закрыть" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1003,7 +1003,7 @@
   </div>
 </div>
 
-<script src="./app.js?v=1.8.11" defer></script>
+<script src="./app.js?v=1.8.12" defer></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   (function () {
@@ -1084,7 +1084,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (loaded) return;
     loaded = true;
     var s = document.createElement('script');
-    s.src = './cloud-sync.js?v=1.8.11';
+    s.src = './cloud-sync.js?v=1.8.12';
     s.defer = true;
     document.body.appendChild(s);
   }
