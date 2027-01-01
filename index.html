@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v1.8.12 — Liquid Glass</title>
+<title>MUSICA v1.8.14 — Liquid Glass</title>
 
 <script>
 (function () {
@@ -33,10 +33,10 @@
   } catch (e) {}
 })();
 </script>
-<link rel="preload" as="style" href="./styles.css?v=1.8.12" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css?v=1.8.12">
-<link rel="preload" as="script" href="./glass-engine.js?v=1.8.12" fetchpriority="high">
-<link rel="preload" as="script" href="./app.js?v=1.8.12" fetchpriority="high">
+<link rel="preload" as="style" href="./styles.css?v=1.8.14" fetchpriority="high">
+<link rel="stylesheet" href="./styles.css?v=1.8.14">
+<link rel="preload" as="script" href="./glass-engine.js?v=1.8.14" fetchpriority="high">
+<link rel="preload" as="script" href="./app.js?v=1.8.14" fetchpriority="high">
 </head>
 <body>
 
@@ -772,13 +772,6 @@
       </div>
       <span class="row-val">1.8 Liquid Glass</span>
     </div>
-    <button type="button" class="settings-row-action" id="sDiagnosticsBtn">
-      <div class="settings-row-left">
-        <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 3 21 8 21 16 12 21 3 16 3 8"/></svg></span>
-        <span>Диагностика</span>
-      </div>
-      <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
   </div>
   </div>
 </div>
@@ -929,18 +922,6 @@
   </div>
 </div>
 
-<!-- Diagnostics Modal -->
-<div class="pl-modal-overlay" id="diagModalOverlay" aria-hidden="true">
-  <div class="pl-modal-card" id="diagModalCard" role="dialog" aria-modal="true" aria-labelledby="diagModalTitle" style="max-width:360px">
-    <div class="pl-modal-title" id="diagModalTitle">Диагностика</div>
-    <div class="pl-modal-sub">Техническая информация о приложении и хранилище</div>
-    <div class="modal-stat-box" id="diagStatsBox"></div>
-    <div class="pl-modal-actions" style="grid-template-columns:1fr">
-      <button type="button" class="pl-modal-btn primary" id="diagModalClose"><span>Закрыть</span></button>
-    </div>
-  </div>
-</div>
-
 <audio id="audio" preload="metadata"></audio>
 
 <!-- Bottom Floating Glass Tab Bar (native Lab centering + TabsMotion) -->
@@ -961,7 +942,7 @@
   </div>
 </div>
 
-<script src="./glass-engine.js?v=1.8.12" defer></script>
+<script src="./glass-engine.js?v=1.8.14" defer></script>
 <div class="ctx-overlay" id="ctxOverlay" role="dialog" aria-modal="true" aria-label="Меню трека">
   <button type="button" class="ctx-close-orb" id="ctxCloseBtn" aria-label="Закрыть" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1003,7 +984,7 @@
   </div>
 </div>
 
-<script src="./app.js?v=1.8.12" defer></script>
+<script src="./app.js?v=1.8.14" defer></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   (function () {
@@ -1084,7 +1065,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (loaded) return;
     loaded = true;
     var s = document.createElement('script');
-    s.src = './cloud-sync.js?v=1.8.12';
+    s.src = './cloud-sync.js?v=1.8.14';
     s.defer = true;
     document.body.appendChild(s);
   }
