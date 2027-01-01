@@ -1,28 +1,27 @@
-/* MUSICA v1.8.1 Service Worker (network-first HTML + stale-while-revalidate JS/CSS + cache-first icons) */
-const CACHE_NAME = 'musica-v1.8.2-shell';
-const APP_SHELL_ASSETS = [
+/* MUSICA v1.8.9 Service Worker (instant first-launch + stale-while-revalidate shell) */
+const CACHE_NAME = 'musica-v1.8.9-shell';
+const CORE_SHELL = [
   './',
   './index.html',
   './styles.css',
   './glass-engine.js',
   './app.js',
-  './cloud-sync.js',
   './manifest.json'
 ];
-const STATIC_ASSETS = [
+const DEFERRED_ASSETS = [
+  './cloud-sync.js',
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
   './icon-512-maskable.png'
 ];
-const SHELL_ASSETS = APP_SHELL_ASSETS.concat(STATIC_ASSETS);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.all(
-        SHELL_ASSETS.map((url) =>
-          fetch(url, { cache: 'no-cache' })
+        CORE_SHELL.map((url) =>
+          fetch(url, { cache: 'default' })
             .then((resp) => (resp && resp.ok ? cache.put(url, resp) : null))
             .catch(() => cache.add(url).catch(() => null))
         )
@@ -37,6 +36,19 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith('musica-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() =>
+        caches.open(CACHE_NAME).then((cache) => {
+          DEFERRED_ASSETS.forEach((url) => {
+            cache.match(url, { ignoreSearch: true }).then((hit) => {
+              if (!hit) {
+                fetch(url, { cache: 'default' })
+                  .then((r) => (r && r.ok ? cache.put(url, r) : null))
+                  .catch(() => null);
+              }
+            }).catch(() => null);
+          });
+        }).catch(() => null)
+      )
   );
 });
 
@@ -62,7 +74,7 @@ function isSwrShellAsset(url) {
 }
 
 function fallbackIndex() {
-  return caches.match('./index.html').then((cached) => cached || Response.error());
+  return caches.match('./index.html', { ignoreSearch: true }).then((cached) => cached || Response.error());
 }
 
 function putNormalized(cache, req, url, resp) {
@@ -70,19 +82,6 @@ function putNormalized(cache, req, url, resp) {
   if (url.search) {
     cache.put(url.origin + url.pathname, resp.clone()).catch(() => null);
   }
-}
-
-function networkFirst(req) {
-  return fetch(req, { cache: 'no-cache' })
-    .then((resp) => {
-      if (resp && resp.ok) {
-        const url = new URL(req.url);
-        const copy = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => putNormalized(cache, req, url, copy)).catch(() => null);
-      }
-      return resp;
-    })
-    .catch(() => caches.match(req, { ignoreSearch: true }).then((cached) => cached || fallbackIndex()));
 }
 
 function staleWhileRevalidate(req) {
@@ -108,7 +107,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/sw.js')) return;
 
   if (isNavigationRequest(req, url)) {
-    event.respondWith(networkFirst(req));
+    event.respondWith(staleWhileRevalidate(req));
     return;
   }
 
@@ -118,7 +117,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req)
         .then((resp) => {

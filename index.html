@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://itunes.apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
 <meta name="theme-color" id="metaThemeColor" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" id="metaStatusBar" content="black-translucent">
@@ -12,12 +12,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v1.8.2 — Liquid Glass</title>
+<title>MUSICA v1.8.9 — Liquid Glass</title>
 
 <script>
 (function () {
   var doc = document.documentElement;
-  doc.classList.add('is-booting');
+  
   try {
     if (!localStorage.getItem('musica_v16_12_auto_default')) {
       localStorage.setItem('musica_v16_12_auto_default', '1');
@@ -31,15 +31,12 @@
     var mc = document.getElementById('metaThemeColor');
     if (mc) mc.setAttribute('content', resolved === 'light' ? '#f4f4f7' : '#000000');
   } catch (e) {}
-  setTimeout(function () {
-    doc.classList.remove('is-booting');
-  }, 260);
 })();
 </script>
-<link rel="stylesheet" href="./styles.css?v=1.8.2">
-<link rel="preload" as="script" href="./glass-engine.js?v=1.8.2" fetchpriority="high">
-<link rel="preload" as="script" href="./app.js?v=1.8.2" fetchpriority="high">
-<link rel="preload" as="script" href="./cloud-sync.js?v=1.8.2">
+<link rel="preload" as="style" href="./styles.css?v=1.8.9" fetchpriority="high">
+<link rel="stylesheet" href="./styles.css?v=1.8.9">
+<link rel="preload" as="script" href="./glass-engine.js?v=1.8.9" fetchpriority="high">
+<link rel="preload" as="script" href="./app.js?v=1.8.9" fetchpriority="high">
 </head>
 <body>
 
@@ -70,7 +67,7 @@
 
     <div class="m-pill m-pill-static m-pill-96 m-slot-pair" id="hdrLibPill" data-hdr-for="library">
       <button type="button" class="lg-group-btn" id="shuffleAllBtn" aria-label="Перемешать всё">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.8h2.4c2 0 3.3 1.2 4.7 3.2l2.8 4c1.4 2 2.7 3.2 4.7 3.2h2.4"/><path d="M18.3 14.9L20.8 17.2l-2.5 2.3"/><path d="M3.5 17.2h2.4c1.5 0 2.6-.7 3.7-2"/><path d="M14.4 9c1.1-1.4 2.2-2.2 3.7-2.2h2.4"/><path d="M18.3 4.5L20.8 6.8l-2.5 2.3"/></svg>
       </button>
       <span class="lg-sep" aria-hidden="true"></span>
       <button type="button" class="lg-group-btn" id="openAddFromLib" aria-label="Добавить музыку">
@@ -170,11 +167,11 @@
           <div class="lg-search-inner">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6l4.6 4.6"/></svg>
             <input type="search" class="lg-search-input" id="searchInput" inputmode="search" enterkeyhint="search" placeholder="Исполнители и песни" autocomplete="off">
+            <button type="button" class="lg-search-clear-in" id="lgSearchCancel" aria-label="Очистить поиск">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>
+            </button>
           </div>
         </div>
-        <button type="button" class="lg-search-cancel" id="lgSearchCancel" aria-label="Отменить поиск">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
       </div>
       <div id="genreGrid">
         <h2 class="search-cat-heading">Категории</h2>
@@ -250,6 +247,9 @@
   </div>
 
   <div class="ps-controls">
+    <button type="button" class="ps-ctrl ps-side-ctrl is-muted" id="psShuffleBtn" aria-label="Перемешать">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 4.8L21.2 7.8L17.5 10.8V8.7H16.2C14.7 8.7 13.8 9.4 12.9 10.8L11.7 9.1C12.9 7.6 14.2 6.9 16.2 6.9H17.5V4.8Z"/><path d="M2.8 6.9H6.2C8.3 6.9 9.6 7.8 10.9 9.7L13.1 13C14.1 14.5 14.9 15.3 16.2 15.3H17.5V13.2L21.2 16.2L17.5 19.2V17.1H16.2C14.1 17.1 12.8 16.2 11.5 14.3L9.3 11C8.3 9.5 7.5 8.7 6.2 8.7H2.8V6.9Z"/><path d="M2.8 15.3H6.2C7.4 15.3 8.2 14.7 9.1 13.4L10.3 15.1C9.2 16.5 8 17.1 6.2 17.1H2.8V15.3Z"/></svg>
+    </button>
     <button type="button" class="ps-ctrl" id="psPrevBtn" aria-label="Назад">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 12l9 6V6l-9 6zm-9 0l9 6V6l-9 6z"/></svg>
     </button>
@@ -259,25 +259,22 @@
     <button type="button" class="ps-ctrl" id="psNextBtn" aria-label="Вперёд">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4 6v12l9-6zm9 0l-9-6v12l9-6z"/></svg>
     </button>
+    <button type="button" class="ps-ctrl ps-side-ctrl is-muted" id="psRepeatBtn" aria-label="Повтор">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.9 4.3L20.8 7.5L16.9 10.7V8.4H7.4C6.1 8.4 5.2 9.3 5.2 10.6V11.8H3.4V10.6C3.4 8.3 5.1 6.6 7.4 6.6H16.9V4.3Z"/><path d="M7.1 19.7L3.2 16.5L7.1 13.3V15.6H16.6C17.9 15.6 18.8 14.7 18.8 13.4V12.2H20.6V13.4C20.6 15.7 18.9 17.4 16.6 17.4H7.1V19.7Z"/></svg>
+      <span id="psRepeatOneDot" style="display:none;position:absolute;top:5px;right:5px;width:14px;height:14px;border-radius:999px;background:var(--m-accent,#fa2d48);color:#fff;font-size:9px;font-weight:800;line-height:14px;text-align:center">1</span>
+    </button>
   </div>
 
 
   <div class="ps-footer">
-    <button type="button" class="ps-ctrl is-muted" id="psShuffleBtn" aria-label="Перемешать">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-    </button>
     <button type="button" class="ps-ctrl is-muted" id="psLyricsBtn" aria-label="Текст песни">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.8 4H17.2C19.3 4 21 5.7 21 7.8V13.8C21 15.9 19.3 17.6 17.2 17.6H11.2L6.9 20.6C6.4 20.9 5.8 20.5 5.8 19.9V17.5C4.2 17 3 15.5 3 13.8V7.8C3 5.7 4.7 4 6.8 4ZM9.7 8.4C8.4 8.4 7.5 9.3 7.5 10.5C7.5 11.5 8.2 12.2 9.1 12.2C9.3 12.2 9.5 12.2 9.6 12.1C9.5 13 8.9 13.7 8 14L8.4 14.9C10.3 14.3 11.3 12.7 11.3 10.6C11.3 9.2 10.6 8.4 9.7 8.4ZM14.8 8.4C13.5 8.4 12.6 9.3 12.6 10.5C12.6 11.5 13.3 12.2 14.2 12.2C14.4 12.2 14.6 12.2 14.7 12.1C14.6 13 14 13.7 13.1 14L13.5 14.9C15.4 14.3 16.4 12.7 16.4 10.6C16.4 9.2 15.7 8.4 14.8 8.4Z"/></svg>
     </button>
     <button type="button" class="ps-ctrl is-muted" id="psSpeedBtn" aria-label="Аудионастройки">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="6.1" width="6.2" height="1.8" rx="0.9"/><rect x="15.8" y="6.1" width="4.2" height="1.8" rx="0.9"/><circle cx="13" cy="7" r="2.2"/><rect x="4" y="11.1" width="2.2" height="1.8" rx="0.9"/><rect x="11.8" y="11.1" width="8.2" height="1.8" rx="0.9"/><circle cx="9" cy="12" r="2.2"/><rect x="4" y="16.1" width="8.2" height="1.8" rx="0.9"/><rect x="17.8" y="16.1" width="2.2" height="1.8" rx="0.9"/><circle cx="15" cy="17" r="2.2"/></svg>
     </button>
     <button type="button" class="ps-ctrl is-muted" id="psQueueBtn" aria-label="Очередь">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-    </button>
-    <button type="button" class="ps-ctrl is-muted" id="psRepeatBtn" aria-label="Повтор">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-      <span id="psRepeatOneDot" style="display:none;position:absolute;top:5px;right:5px;width:14px;height:14px;border-radius:999px;background:var(--m-accent,#fa2d48);color:#fff;font-size:9px;font-weight:800;line-height:14px;text-align:center">1</span>
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4.6" cy="7" r="1.45"/><rect x="8.4" y="6" width="12.2" height="2" rx="1"/><circle cx="4.6" cy="12" r="1.45"/><rect x="8.4" y="11" width="12.2" height="2" rx="1"/><circle cx="4.6" cy="17" r="1.45"/><rect x="8.4" y="16" width="12.2" height="2" rx="1"/></svg>
     </button>
   </div>
 </div>
@@ -964,7 +961,7 @@
   </div>
 </div>
 
-<script src="./glass-engine.js?v=1.8.2" defer></script>
+<script src="./glass-engine.js?v=1.8.9" defer></script>
 <div class="ctx-overlay" id="ctxOverlay" role="dialog" aria-modal="true" aria-label="Меню трека">
   <button type="button" class="ctx-close-orb" id="ctxCloseBtn" aria-label="Закрыть" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1006,7 +1003,7 @@
   </div>
 </div>
 
-<script src="./app.js?v=1.8.2" defer></script>
+<script src="./app.js?v=1.8.9" defer></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   (function () {
@@ -1080,6 +1077,27 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 
 
 
-<script src="./cloud-sync.js?v=1.8.2" defer></script>
+<script>
+(function(){
+  var loaded = false;
+  function loadCloud() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.src = './cloud-sync.js?v=1.8.9';
+    s.defer = true;
+    document.body.appendChild(s);
+  }
+  var sb = document.getElementById('btnHomeSettings');
+  if (sb) sb.addEventListener('click', loadCloud, { once: true, passive: true });
+  window.addEventListener('load', function () {
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(loadCloud, { timeout: 1500 });
+    } else {
+      setTimeout(loadCloud, 1200);
+    }
+  }, { once: true });
+})();
+</script>
 </body>
 </html>
