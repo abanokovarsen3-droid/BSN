@@ -517,7 +517,7 @@
       var host = AUDIUS_HOSTS[i];
       var api = host + '/v1/tracks/search?query=' + encodeURIComponent(q) + '&app_name=MUSICA';
       try {
-        var res = await fetch(proxiedUrl(api, loadCfg()), { signal: signal });
+        var res = await fetch(api, { signal: signal });
         if (!res.ok) { lastErr = new Error('HTTP ' + res.status); continue; }
         var data = await res.json();
         var items = (data && Array.isArray(data.data)) ? data.data : [];
@@ -747,7 +747,7 @@
 
       if (!audiusItems.length && !itunesItems.length) {
         if (errNotes.length) {
-          renderOnlineEmpty('Нет связи с каталогами (' + errNotes.join(', ') + '). Проверьте интернет/VPN или укажите CORS-прокси в Настройках → Облако.');
+          renderOnlineEmpty('Нет ответа от онлайн-каталогов. Проверьте подключение к интернету и откройте сайт в обычном браузере.');
         } else {
           renderOnlineEmpty('По запросу «' + q + '» ничего не найдено.');
         }
@@ -937,16 +937,8 @@
       '    <input type="password" class="mc-input" id="mcTokenInput" placeholder="y0_AgAAAA..." autocomplete="off" value="' + escapeAttr(cfg.token) + '">',
       '  </div>',
       '  <div class="mc-input-row">',
-      '    <div class="mc-input-grid">',
-      '      <div class="mc-field-wrap">',
-      '        <span class="mc-input-label">Папка на Диске</span>',
-      '        <input type="text" class="mc-input" id="mcFolderInput" placeholder="/MUSICA" value="' + escapeAttr(cfg.folder) + '">',
-      '      </div>',
-      '      <div class="mc-field-wrap">',
-      '        <span class="mc-input-label">CORS-прокси (опц.)</span>',
-      '        <input type="text" class="mc-input" id="mcProxyInput" placeholder="https://..." value="' + escapeAttr(cfg.proxyUrl) + '">',
-      '      </div>',
-      '    </div>',
+      '    <span class="mc-input-label">Папка на Диске</span>',
+      '    <input type="text" class="mc-input" id="mcFolderInput" placeholder="/MUSICA" value="' + escapeAttr(cfg.folder) + '">',
       '  </div>',
       '  <div class="settings-row mc-row-sep">',
       '    <div class="settings-row-left">',
@@ -1019,13 +1011,13 @@
       var c = loadCfg();
       c.token = (document.getElementById('mcTokenInput').value || '').trim();
       c.folder = normalizeFolder(document.getElementById('mcFolderInput').value || '/MUSICA');
-      c.proxyUrl = (document.getElementById('mcProxyInput').value || '').trim();
+      c.proxyUrl = '';
       c.autoSyncOnLoad = !!document.getElementById('mcAutoSync').checked;
       c.autoUpload = !!document.getElementById('mcAutoUpload').checked;
       c.autoRestoreDeleted = !!document.getElementById('mcAutoRestore').checked;
       saveCfg(c);
     }
-    ['mcTokenInput', 'mcFolderInput', 'mcProxyInput', 'mcAutoSync', 'mcAutoUpload', 'mcAutoRestore'].forEach(function (id) {
+    ['mcTokenInput', 'mcFolderInput', 'mcAutoSync', 'mcAutoUpload', 'mcAutoRestore'].forEach(function (id) {
       var node = document.getElementById(id);
       if (node) node.addEventListener('change', persistInputs);
     });
