@@ -1648,3 +1648,5 @@ html[data-theme="light"] .mc-res-card { background: #ffffff; }
   transition: opacity .2s ease, transform .2s ease; max-width: 88vw; text-align: center;
 }
 .mc-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+#searchMain.is-online-search #searchResults, #searchMain.is-online-search #genreGrid { display: none !important; }

@@ -503,36 +503,105 @@
     }
   }
 
-  /* ── Open Track Search (Internet Archive) + Direct URL Import ── */
-  async function searchInternetArchive(query, signal) {
+  /* ── Online Track Search (Audius full tracks + iTunes JSONP fallback) ── */
+  var AUDIUS_HOSTS = [
+    'https://api.audius.co',
+    'https://discoveryprovider.audius.co'
+  ];
+
+  async function searchAudius(query, signal) {
     var q = String(query || '').trim();
     if (!q) return [];
-    var safeQ = q.replace(/["()]/g, ' ').trim();
-    var api = 'https://archive.org/advancedsearch.php?q=(' +
-      encodeURIComponent(safeQ) +
-      ')+AND+mediatype%3Aaudio&fl[]=identifier,title,creator,downloads,year&sort[]=downloads+desc&rows=16&page=1&output=json';
-    var res = await fetch(api, { signal: signal });
-    if (!res.ok) throw new Error('archive.org HTTP ' + res.status);
-    var data = await res.json();
-    return (data && data.response && data.response.docs) ? data.response.docs : [];
+    var lastErr = null;
+    for (var i = 0; i < AUDIUS_HOSTS.length; i++) {
+      var host = AUDIUS_HOSTS[i];
+      var api = host + '/v1/tracks/search?query=' + encodeURIComponent(q) + '&app_name=MUSICA';
+      try {
+        var res = await fetch(proxiedUrl(api, loadCfg()), { signal: signal });
+        if (!res.ok) { lastErr = new Error('HTTP ' + res.status); continue; }
+        var data = await res.json();
+        var items = (data && Array.isArray(data.data)) ? data.data : [];
+        return items.slice(0, 15).map(function (t) {
+          var art = (t.artwork && (t.artwork['480x480'] || t.artwork['150x150'] || t.artwork['1000x1000'])) || '';
+          return {
+            source: 'audius',
+            id: t.id,
+            title: t.title || 'Без названия',
+            artist: (t.user && (t.user.name || t.user.handle)) || 'Audius Artist',
+            album: 'Audius',
+            year: t.release_date ? String(t.release_date).slice(0, 4) : '',
+            duration: Number(t.duration || 0),
+            cover: art,
+            streamUrl: host + '/v1/tracks/' + encodeURIComponent(t.id) + '/stream?app_name=MUSICA',
+            isFull: true
+          };
+        });
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('Audius недоступен');
   }
 
-  async function resolveArchiveAudioFile(identifier) {
-    var res = await fetch('https://archive.org/metadata/' + encodeURIComponent(identifier));
-    if (!res.ok) throw new Error('Не удалось получить файлы релиза');
-    var data = await res.json();
-    var files = (data && Array.isArray(data.files)) ? data.files : [];
-    var audio = files.find(function (f) { return /\.(mp3|m4a|ogg|flac)$/i.test(f.name || '') && String(f.format || '').indexOf('VBR') !== -1; }) ||
-                files.find(function (f) { return /\.mp3$/i.test(f.name || ''); }) ||
-                files.find(function (f) { return AUDIO_EXT_RE.test(f.name || ''); });
-    if (!audio) throw new Error('В этом релизе нет прямого аудиофайла');
-    return {
-      name: audio.name,
-      size: Number(audio.size || 0),
-      url: 'https://archive.org/download/' + encodeURIComponent(identifier) + '/' + audio.name.split('/').map(encodeURIComponent).join('/'),
-      title: String(audio.title || (data.metadata && data.metadata.title) || audio.name).replace(AUDIO_EXT_RE, ''),
-      artist: (audio.creator || (data.metadata && data.metadata.creator) || 'Internet Archive')
-    };
+  function searchItunesJsonp(query) {
+    return new Promise(function (resolve, reject) {
+      var cbName = '_musicaItunesCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e5);
+      var script = document.createElement('script');
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('Таймаут iTunes'));
+      }, 7000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cbName] = function (data) {
+        if (done) return;
+        done = true;
+        cleanup();
+        var list = (data && Array.isArray(data.results)) ? data.results : [];
+        resolve(list.map(function (t) {
+          var cover = (t.artworkUrl100 || '').replace('100x100bb', '400x400bb');
+          return {
+            source: 'itunes',
+            id: String(t.trackId || ''),
+            title: t.trackName || 'Без названия',
+            artist: t.artistName || '',
+            album: t.collectionName || '',
+            year: t.releaseDate ? String(t.releaseDate).slice(0, 4) : '',
+            duration: t.trackTimeMillis ? Math.round(t.trackTimeMillis / 1000) : 0,
+            cover: cover,
+            streamUrl: t.previewUrl || '',
+            isFull: false
+          };
+        }));
+      };
+
+      script.onerror = function () {
+        if (done) return;
+        done = true;
+        cleanup();
+        reject(new Error('iTunes недоступен'));
+      };
+
+      script.src = 'https://itunes.apple.com/search?term=' + encodeURIComponent(query) +
+        '&media=music&entity=song&limit=12&callback=' + encodeURIComponent(cbName);
+      document.head.appendChild(script);
+    });
+  }
+
+  function fmtDur(sec) {
+    if (!sec || !isFinite(sec)) return '';
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return m + ':' + String(s).padStart(2, '0');
   }
 
   async function importTrackFromUrl(url, metaOverride) {
@@ -607,9 +676,11 @@
     var localRes = document.getElementById('searchResults');
     var onlineRes = document.getElementById('mcOnlineResults');
     if (!input || !grid || !localRes || !onlineRes) return;
+    var searchMainEl = document.getElementById('searchMain');
+    if (searchMainEl) searchMainEl.classList.toggle('is-online-search', _searchMode === 'online');
 
     input.placeholder = _searchMode === 'online'
-      ? 'Поиск полных треков (archive.org)'
+      ? 'Поиск треков (Audius / iTunes)'
       : 'Исполнители и песни';
 
     var q = input.value.trim();
@@ -620,7 +691,7 @@
       if (q) {
         if (triggerSearch !== false) runInlineOnlineSearch(q);
       } else {
-        renderOnlineEmpty('Введите название трека или исполнителя — поиск по открытому каталогу archive.org.');
+        renderOnlineEmpty('Введите название трека или исполнителя — поиск полных треков в Audius и каталоге iTunes.');
       }
     } else {
       onlineRes.style.display = 'none';
@@ -646,7 +717,7 @@
     var box = document.getElementById('mcOnlineResults');
     if (!box) return;
     if (!q) {
-      renderOnlineEmpty('Введите название трека или исполнителя — поиск по открытому каталогу archive.org.');
+      renderOnlineEmpty('Введите название трека или исполнителя — поиск полных треков в Audius и каталоге iTunes.');
       return;
     }
 
@@ -655,48 +726,111 @@
     }
     _searchAbort = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     _searchBusy = true;
-    box.innerHTML = '<div class="empty-card">Ищем «' + escapeHtml(q) + '» в archive.org…</div>';
+    box.innerHTML = '<div class="empty-card">Ищем «' + escapeHtml(q) + '»…</div>';
+
+    var audiusItems = [];
+    var itunesItems = [];
+    var errNotes = [];
 
     try {
-      var docs = await searchInternetArchive(q, _searchAbort ? _searchAbort.signal : undefined);
+      var results = await Promise.allSettled([
+        searchAudius(q, _searchAbort ? _searchAbort.signal : undefined),
+        searchItunesJsonp(q)
+      ]);
       if (_searchMode !== 'online') return;
-      if (!docs.length) {
-        renderOnlineEmpty('По запросу «' + q + '» ничего не найдено.');
+
+      if (results[0].status === 'fulfilled') audiusItems = results[0].value || [];
+      else if (results[0].reason && results[0].reason.name !== 'AbortError') errNotes.push('Audius');
+
+      if (results[1].status === 'fulfilled') itunesItems = results[1].value || [];
+      else errNotes.push('iTunes');
+
+      if (!audiusItems.length && !itunesItems.length) {
+        if (errNotes.length) {
+          renderOnlineEmpty('Нет связи с каталогами (' + errNotes.join(', ') + '). Проверьте интернет/VPN или укажите CORS-прокси в Настройках → Облако.');
+        } else {
+          renderOnlineEmpty('По запросу «' + q + '» ничего не найдено.');
+        }
         return;
       }
-      box.innerHTML = '<div class="mc-res-card">' + docs.map(function (d) {
-        var creator = Array.isArray(d.creator) ? d.creator.join(', ') : (d.creator || 'Internet Archive');
-        return '<div class="mc-res-row" data-id="' + escapeAttr(d.identifier) + '">' +
-          '  <div class="mc-res-info">' +
-          '    <div class="mc-res-title">' + escapeHtml(d.title || d.identifier) + '</div>' +
-          '    <div class="mc-res-meta">' + escapeHtml(creator) + (d.year ? ' · ' + escapeHtml(String(d.year)) : '') + '</div>' +
-          '  </div>' +
-          '  <button type="button" class="mc-btn-pill mc-dl-btn">Скачать</button>' +
-          '</div>';
-      }).join('') + '</div>';
+
+      var htmlParts = [];
+      if (audiusItems.length) {
+        htmlParts.push('<h2 class="search-cat-heading" style="margin:4px 4px 10px">Полные треки · Audius</h2>');
+        htmlParts.push('<div class="mc-res-card" style="margin-bottom:18px">' + audiusItems.map(function (d, idx) {
+          var dur = fmtDur(d.duration);
+          var thumb = d.cover
+            ? '<img src="' + escapeAttr(d.cover) + '" alt="" style="width:42px;height:42px;border-radius:9px;object-fit:cover;flex-shrink:0">'
+            : '<div style="width:42px;height:42px;border-radius:9px;background:var(--chip);flex-shrink:0"></div>';
+          return '<div class="mc-res-row">' +
+            thumb +
+            '  <div class="mc-res-info">' +
+            '    <div class="mc-res-title">' + escapeHtml(d.title) + '</div>' +
+            '    <div class="mc-res-meta">' + escapeHtml(d.artist) + (dur ? ' · ' + dur : '') + '</div>' +
+            '  </div>' +
+            '  <button type="button" class="mc-btn-pill mc-dl-btn" data-src="audius" data-idx="' + idx + '">Скачать</button>' +
+            '</div>';
+        }).join('') + '</div>');
+      }
+
+      if (itunesItems.length) {
+        htmlParts.push('<h2 class="search-cat-heading" style="margin:4px 4px 10px">Каталог · превью 30 сек</h2>');
+        htmlParts.push('<div class="mc-res-card">' + itunesItems.map(function (d, idx) {
+          var thumb = d.cover
+            ? '<img src="' + escapeAttr(d.cover) + '" alt="" style="width:42px;height:42px;border-radius:9px;object-fit:cover;flex-shrink:0">'
+            : '<div style="width:42px;height:42px;border-radius:9px;background:var(--chip);flex-shrink:0"></div>';
+          return '<div class="mc-res-row">' +
+            thumb +
+            '  <div class="mc-res-info">' +
+            '    <div class="mc-res-title">' + escapeHtml(d.title) + '</div>' +
+            '    <div class="mc-res-meta">' + escapeHtml(d.artist) + (d.album ? ' · ' + escapeHtml(d.album) : '') + '</div>' +
+            '  </div>' +
+            (d.streamUrl
+              ? '<button type="button" class="mc-btn-pill is-soft mc-prev-btn" data-idx="' + idx + '">Слушать</button>'
+              : '') +
+            '</div>';
+        }).join('') + '</div>');
+      }
+
+      box.innerHTML = htmlParts.join('');
 
       box.querySelectorAll('.mc-dl-btn').forEach(function (btn) {
         btn.addEventListener('click', async function () {
-          var row = btn.closest('.mc-res-row');
-          var ident = row ? row.getAttribute('data-id') : '';
-          if (!ident) return;
+          var item = audiusItems[Number(btn.getAttribute('data-idx'))];
+          if (!item || !item.streamUrl) return;
           btn.disabled = true;
           btn.textContent = '…';
-          try {
-            var file = await resolveArchiveAudioFile(ident);
-            var ok = await importTrackFromUrl(file.url, { title: file.title, artist: file.artist, album: 'Internet Archive' });
-            btn.textContent = ok ? 'Готово' : 'Повторить';
-            if (!ok) btn.disabled = false;
-          } catch (err) {
-            btn.disabled = false;
-            btn.textContent = 'Скачать';
-            showToast((err && err.message) || 'Не удалось получить файл');
-          }
+          var ok = await importTrackFromUrl(item.streamUrl, {
+            title: item.title,
+            artist: item.artist,
+            album: item.album,
+            year: item.year
+          });
+          btn.textContent = ok ? 'Готово' : 'Повтор';
+          if (!ok) btn.disabled = false;
         });
       });
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-      renderOnlineEmpty('Нет прямого доступа к archive.org из этой среды (' + ((err && err.message) || 'CORS/сеть') + '). В установленном приложении на GitHub Pages поиск работает напрямую.');
+
+      var previewEl = window._mcPreviewAudio || (window._mcPreviewAudio = new Audio());
+      box.querySelectorAll('.mc-prev-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = itunesItems[Number(btn.getAttribute('data-idx'))];
+          if (!item || !item.streamUrl) return;
+          if (previewEl.src === item.streamUrl && !previewEl.paused) {
+            previewEl.pause();
+            btn.textContent = 'Слушать';
+            return;
+          }
+          box.querySelectorAll('.mc-prev-btn').forEach(function (b) { b.textContent = 'Слушать'; });
+          previewEl.src = item.streamUrl;
+          previewEl.play().then(function () {
+            btn.textContent = 'Пауза';
+          }).catch(function () {
+            showToast('Не удалось воспроизвести превью');
+          });
+          previewEl.onended = function () { btn.textContent = 'Слушать'; };
+        });
+      });
     } finally {
       _searchBusy = false;
     }
@@ -716,7 +850,7 @@
     modeBar.className = 'mc-seg';
     modeBar.innerHTML =
       '<button type="button" class="mc-seg-btn is-active" data-mode="local">В медиатеке</button>' +
-      '<button type="button" class="mc-seg-btn" data-mode="online">Онлайн · archive.org</button>';
+      '<button type="button" class="mc-seg-btn" data-mode="online">Онлайн</button>';
     searchBox.insertAdjacentElement('afterend', modeBar);
 
     modeBar.querySelectorAll('.mc-seg-btn').forEach(function (btn) {
@@ -738,7 +872,7 @@
       clearTimeout(_searchTimer);
       var q = input.value.trim();
       if (!q) {
-        renderOnlineEmpty('Введите название трека или исполнителя — поиск по открытому каталогу archive.org.');
+        renderOnlineEmpty('Введите название трека или исполнителя — поиск полных треков в Audius и каталоге iTunes.');
         return;
       }
       _searchTimer = setTimeout(function () {
@@ -763,6 +897,7 @@
           onlineResults.style.display = 'none';
           grid.style.display = '';
           _searchMode = 'local';
+          searchMain.classList.remove('is-online-search');
           modeBar.querySelectorAll('.mc-seg-btn').forEach(function (b) {
             b.classList.toggle('is-active', b.getAttribute('data-mode') === 'local');
           });
