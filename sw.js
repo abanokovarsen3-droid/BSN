@@ -1,5 +1,5 @@
-/* MUSICA v1.8.10 Service Worker (instant first-launch + stale-while-revalidate shell) */
-const CACHE_NAME = 'musica-v1.8.10-shell';
+/* MUSICA v1.8.11 Service Worker (instant first-launch + stale-while-revalidate shell) */
+const CACHE_NAME = 'musica-v1.8.11-shell';
 const CORE_SHELL = [
   './',
   './index.html',
