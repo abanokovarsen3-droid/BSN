@@ -185,3 +185,8 @@ html[data-theme="light"] .q-icon-btn{color:#3c3c43!important;opacity:0.62}
 /* v1.9: Optically centered home-ed-play icon (remove double right offset) */
 .home-ed-play{padding:0!important;line-height:0!important}
 .home-ed-play svg{width:18px!important;height:18px!important;margin:0!important;display:block!important}
+
+/* v1.8.21: Smooth carousel glide + instant seek scrub */
+.home-ed-carousel{scroll-snap-type:x proximity!important;contain:none!important}
+.home-shelf{contain:none!important}
+#psSeekZone,#psSeek{touch-action:none!important}
