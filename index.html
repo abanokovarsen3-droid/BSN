@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
-<title>MUSICA v1.8.18 — Liquid Glass</title>
+<title>MUSICA v1.9 — Liquid Glass</title>
 
 <script>
 (function () {
@@ -33,10 +33,10 @@
   } catch (e) {}
 })();
 </script>
-<link rel="preload" as="style" href="./styles.css?v=1.8.18" fetchpriority="high">
-<link rel="stylesheet" href="./styles.css?v=1.8.18">
-<link rel="preload" as="script" href="./glass-engine.js?v=1.8.18" fetchpriority="high">
-<link rel="preload" as="script" href="./app.js?v=1.8.18" fetchpriority="high">
+<link rel="preload" as="style" href="./styles.css?v=1.9" fetchpriority="high">
+<link rel="stylesheet" href="./styles.css?v=1.9">
+<link rel="preload" as="script" href="./glass-engine.js?v=1.9" fetchpriority="high">
+<link rel="preload" as="script" href="./app.js?v=1.9" fetchpriority="high">
 </head>
 <body>
 
@@ -174,6 +174,7 @@
         </div>
       </div>
       <div id="genreGrid">
+        <div id="searchHistoryWrap" class="search-history-wrap" style="display:none"></div>
         <h2 class="search-cat-heading">Категории</h2>
         <div class="ios-search-browse" id="searchDynBrowse"></div>
         <h2 class="search-cat-heading" style="margin-top:22px">Проверка медиатеки</h2>
@@ -213,13 +214,13 @@
 
 <!-- Fullscreen MUSICA v1.7 Player Sheet -->
 <div class="player-backdrop" id="playerBackdrop" data-lg-ignore></div>
-<div class="player-sheet has-tint" id="playerSheet" data-lg-ignore role="dialog" aria-modal="true" aria-label="Плеер">
+<div class="player-sheet has-tint is-classic-cover" id="playerSheet" data-lg-ignore role="dialog" aria-modal="true" aria-label="Плеер">
   <img class="ps-bg-art" id="psBgArt" alt="" decoding="async" />
   <div class="ps-bg-scrim" aria-hidden="true"></div>
   <div class="ps-grabber-wrap" id="psGrabber"><div class="ps-grabber"></div></div>
 
   <div class="ps-art-stage" id="psArtStage">
-    <img class="ps-classic-art" id="psClassicArt" alt="" decoding="async" />
+    <img class="ps-classic-art" id="psClassicArt" alt="" decoding="sync" fetchpriority="high" />
     <svg class="ps-note-placeholder" id="psNotePlaceholder" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3v11.5a3.5 3.5 0 11-2-3.16V6.8l-8 1.6v8.1a3.5 3.5 0 11-2-3.16V6.2c0-.72.5-1.35 1.2-1.5l9.5-1.9A1.2 1.2 0 0119 3z"/></svg>
     
   </div>
@@ -339,6 +340,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
       <span>Перемешать</span>
     </button>
+    <button type="button" class="q-pill" id="qClearBtn" title="Очистить очередь">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+      <span>Очистить</span>
+    </button>
     <button type="button" class="q-pill" id="qRepeatBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
       <span id="qRepeatLabel">Повтор</span>
@@ -379,6 +384,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
       <span class="ss-row-text">Вставить из буфера</span>
     </button>
+    <div id="edPasteBoxWrap" class="ed-paste-box-wrap" style="display:none">
+      <div id="edPasteBox" class="ed-paste-box" contenteditable="true" role="textbox" aria-label="Вставить обложку" data-placeholder="Коснись здесь и нажми «Вставить»"></div>
+    </div>
     <button type="button" class="ss-row danger" id="edRemoveCoverBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
       <span class="ss-row-text">Убрать обложку</span>
@@ -428,6 +436,21 @@
       <span class="ss-row-text">Ночь</span>
       <svg class="eq-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
     </button>
+  </div>
+  <div class="ss-label" style="margin-top:18px">Ручная настройка</div>
+  <div class="ss-card eq-sliders-card" id="eqSlidersCard">
+    <div class="eq-band-row">
+      <div class="eq-band-head"><span>Басы · 120 Гц</span><span class="eq-band-val" id="eqBassVal">0 дБ</span></div>
+      <input type="range" class="eq-band-range" id="eqBassRange" min="-12" max="12" step="0.5" value="0" aria-label="Басы">
+    </div>
+    <div class="eq-band-row">
+      <div class="eq-band-head"><span>Средние · 1.2 кГц</span><span class="eq-band-val" id="eqMidVal">0 дБ</span></div>
+      <input type="range" class="eq-band-range" id="eqMidRange" min="-12" max="12" step="0.5" value="0" aria-label="Средние">
+    </div>
+    <div class="eq-band-row">
+      <div class="eq-band-head"><span>Высокие · 6 кГц</span><span class="eq-band-val" id="eqTrebleVal">0 дБ</span></div>
+      <input type="range" class="eq-band-range" id="eqTrebleRange" min="-12" max="12" step="0.5" value="0" aria-label="Высокие">
+    </div>
   </div>
   <div class="ss-label" style="margin-top:18px">Инструменты воспроизведения</div>
   <div class="ss-card">
@@ -567,7 +590,6 @@
     </div>
   </div>
   <div class="add-music-caption">Файл не сохраняется на устройстве. Для воспроизведения потребуется интернет. Поддерживаются только прямые ссылки на аудиофайлы (MP3, M4A, WAV и др.), а не страницы YouTube, Spotify или Apple Music.</div>
-  <div class="add-music-progress" id="addMusicProgress" style="display:none"></div>
 </div>
 
 <div class="settings-backdrop" id="settingsBackdrop"></div>
@@ -657,13 +679,6 @@
     </div>
     <div class="settings-row">
       <div class="settings-row-left">
-        <span class="settings-ico" style="color:#64d2ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.5"/><path d="M20 15l-4.5-4.5L6 20"/></svg></span>
-        <span>Классическая обложка</span>
-      </div>
-      <div data-lg-switch id="swClassicCover" role="switch" aria-checked="false" tabindex="0"><span data-lg-track><span data-lg-fill></span></span><span data-lg-thumb></span></div>
-    </div>
-    <div class="settings-row">
-      <div class="settings-row-left">
         <span class="settings-ico" style="color:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-10 6 10M15 7l6 10"/></svg></span>
         <span>Crossfade</span>
       </div>
@@ -692,6 +707,7 @@
         <option value="none">Нет</option>
         <option value="favorites">Избранное</option>
         <option value="playlists">Плейлисты</option>
+        <option value="all">Все треки</option>
       </select>
     </div>
   </div>
@@ -792,7 +808,7 @@
         <span class="settings-ico" style="color:#98989f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg></span>
         <span>Версия</span>
       </div>
-      <span class="row-val">1.8 Liquid Glass</span>
+      <span class="row-val">1.9 Liquid Glass</span>
     </div>
   </div>
   </div>
@@ -886,6 +902,18 @@
       <span>Год<span class="lm-sub" id="sortSubYear"></span></span>
       <span class="lm-check">✓</span>
     </button>
+    <button type="button" class="lg-pop-item" data-sort="album" role="menuitem" id="sortRowAlbum">
+      <span>Альбом<span class="lm-sub" id="sortSubAlbum"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
+    <button type="button" class="lg-pop-item" data-sort="duration" role="menuitem" id="sortRowDuration">
+      <span>Длительность<span class="lm-sub" id="sortSubDuration"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
+    <button type="button" class="lg-pop-item" data-sort="plays" role="menuitem" id="sortRowPlays">
+      <span>Популярность<span class="lm-sub" id="sortSubPlays"></span></span>
+      <span class="lm-check">✓</span>
+    </button>
     <button type="button" class="lg-pop-item" data-sort="count" role="menuitem" id="sortRowCount" style="display:none">
       <span>Количество композиций<span class="lm-sub" id="sortSubCount"></span></span>
       <span class="lm-check">✓</span>
@@ -964,7 +992,7 @@
   </div>
 </div>
 
-<script src="./glass-engine.js?v=1.8.18" defer></script>
+<script src="./glass-engine.js?v=1.9" defer></script>
 <div class="ctx-overlay" id="ctxOverlay" role="dialog" aria-modal="true" aria-label="Меню трека">
   <button type="button" class="ctx-close-orb" id="ctxCloseBtn" aria-label="Закрыть" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1006,7 +1034,7 @@
   </div>
 </div>
 
-<script src="./app.js?v=1.8.18" defer></script>
+<script src="./app.js?v=1.9" defer></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   (function () {
@@ -1087,7 +1115,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     if (loaded) return;
     loaded = true;
     var s = document.createElement('script');
-    s.src = './cloud-sync.js?v=1.8.18';
+    s.src = './cloud-sync.js?v=1.9';
     s.defer = true;
     document.body.appendChild(s);
   }
