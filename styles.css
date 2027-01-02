@@ -190,3 +190,7 @@ html[data-theme="light"] .q-icon-btn{color:#3c3c43!important;opacity:0.62}
 .home-ed-carousel{scroll-snap-type:x proximity!important;contain:none!important}
 .home-shelf{contain:none!important}
 #psSeekZone,#psSeek{touch-action:none!important}
+
+/* v1.8.21: Single-owner smooth iOS seek bar */
+.ps-seek-zone{touch-action:none!important;-webkit-user-select:none;user-select:none}
+.ps-seek-zone .ps-range{pointer-events:none!important;touch-action:none!important}
